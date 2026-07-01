@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}商品カタログ - 商人物語
+{% endblock %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様 ({{ my_user.shopname }})</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <a href="index.py">トップへ</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <!-- ヘッダーとナビゲーションタブ -->
+        <div>
+            <h2 class="card-title">他店舗の商品カタログ</h2>
+            <div>
+                <a href="action.py?mode=shop-b">店舗別一覧へ</a>
+                <a href="action.py?mode=shop-c">市場調査へ</a>
+            </div>
+        </div>
+
+        <p>現在、各店が陳列棚に出品している商品の一覧です。価格の安い順に表示されます。</p>
+
+        <!-- カテゴリ選択タブ -->
+        <div>
+            {% for cat in categories %}
+                <a href="action.py?mode=shop-a&tp={{ cat.id }}">
+                    {{ cat.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- 検索検索フォーム -->
+        <div>
+            <div>
+                <!-- 商品で絞り込み -->
+                <form action="action.py" method="GET">
+                    <input type="hidden" name="mode" value="shop-a">
+                    <input type="hidden" name="tp" value="{{ tp }}">
+                    <label for="itn-select">商品で絞る:</label>
+                    <select class="form-control" name="itn" id="itn-select">
+                        <option value="0">すべて</option>
+                        {% for it in filter_items %}
+                            <option value="{{ it.no }}" {% if it.no == itn %}selected{% endif %}>{{ it.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn--primary" type="submit">絞り込み</button>
+                </form>
+
+                <!-- 店舗で絞り込み -->
+                <form action="action.py" method="GET">
+                    <input type="hidden" name="mode" value="shop-b">
+                    <label for="ds-select">店舗で絞る:</label>
+                    <select class="form-control" name="ds" id="ds-select">
+                        <option value="0">すべて</option>
+                        {% for sh in all_shops %}
+                            <option value="{{ sh.id }}">{{ sh.shopname }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn--primary" type="submit">店舗検索</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 商品リストテーブル -->
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>アイコン</th>
+                        <th>商品名</th>
+                        <th>販売価格</th>
+                        <th>在庫数</th>
+                        <th>販売店舗</th>
+                        <th>店舗順位</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <img src="./image/item-no-{{ item.item_id }}.png" alt="{{ item.name }}" onerror="this.src='./image/item-no-1.png'">
+                            </td>
+                            <td>
+                                {% if item.stock > 0 and username and item.seller_name != username %}
+                                    <a href="action.py?mode=buy&buy={{ item.seller_id }}!{{ item.showcase_idx }}!{{ item.item_id }}">
+                                        {{ item.name }}
+                                    </a>
+                                {% else %}
+                                    <span>{{ item.name }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ "{:,}".format(item.price) }} G
+                            </td>
+                            <td>
+                                {% if item.stock > 0 %}
+                                    <span>残り {{ item.stock }} {{ item.scale }}</span>
+                                {% else %}
+                                    <span>売り切れ</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div>
+                                    {% if item.guild %}
+                                        <img src="./image/guild/{{ item.guild }}.gif" alt="ギルド記章" onerror="this.style.display='none'">
+                                    {% endif %}
+                                    <span>{{ item.shopname }}</span>
+                                    <span>({{ item.seller_name }})</span>
+                                </div>
+                            </td>
+                            <td>
+                                RANK {{ item.rank }}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6">
+                                現在、条件に一致する商品は出品されていません。
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+
+        <!-- ページネーション -->
+        {% if total_items > p_rows %}
+            <div>
+                {% if page > 0 %}
+                    <a href="action.py?mode=shop-a&tp={{ tp }}&itn={{ itn }}&pg={{ page - p_rows }}">&laquo; 前のページ</a>
+                {% endif %}
+                {% if page + p_rows < total_items %}
+                    <a href="action.py?mode=shop-a&tp={{ tp }}&itn={{ itn }}&pg={{ page + p_rows }}">次のページ &raquo;</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

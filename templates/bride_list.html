@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">⛪ 教会</h2>
+        <p>店長同士の強い絆を結ぶ、神聖な教会です。</p>
+
+        <!-- 神父のメッセージ -->
+        <!-- 神父のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaofather.png" alt="神父" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">神父</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                結婚についてご存知ですか？<br>
+                結婚して住宅を建てると、そこに持ち物を置くことができるのですよ。<br>
+                住宅を持つまでの間は、この教会の共用倉庫を使ってかまいません。<br>
+                でも大事なのは、やはり二人の強い絆でしょうね。
+                
+                <div style="margin-top: 12px;">
+                    {% if not married %}
+                        <a href="action.py?mode=bride&form=pro" class="btn btn--primary" style="display: inline-block; text-decoration: none;">💍 プロポーズする</a>
+                    {% else %}
+                        <a href="action.py?mode=bride&no={{ my_bride_no }}" class="btn btn--primary" style="display: inline-block; text-decoration: none;">🏠 マイホーム／共用倉庫へ</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 結婚・婚約一覧 -->
+        <h3 class="card-title">● 結婚・プロポーズ一覧</h3>
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>点数</th>
+                        <th>状態</th>
+                        <th>詳細（夫婦・婚約者）</th>
+                        <th>結婚日数</th>
+                        <th>保管資金</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in brides %}
+                        <tr>
+                            <td>{{ b.point }}</td>
+                            <td>
+                                {% if b.mode == 0 %}
+                                    <span>💌 プロポーズ中</span>
+                                {% elif b.mode == 1 %}
+                                    <span>📦 共用倉庫</span>
+                                {% else %}
+                                    <span>🏠 住宅（規模: {{ b.mode }}）</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if b.mode == 0 %}
+                                    {{ b.ida_shop }} ➔ <span>{{ b.idb_shop }}</span>
+                                {% else %}
+                                    {{ b.ida_shop }} ＆ {{ b.idb_shop }}
+                                {% endif %}
+                            </td>
+                            <td>{{ b.days }}日</td>
+                            <td>{{ b.money | int }}円</td>
+                            <td>
+                                <a href="action.py?mode=bride&no={{ b.no }}">詳細・操作</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6">
+                                現在、プロポーズや結婚している店長はいません。
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+
+        <div>
+            <a href="action.py?mode=town">街に戻る</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

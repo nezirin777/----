@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}ギルド一覧
+{% endblock %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様 ({{ my_user.shopname }})</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <a href="index.py">トップへ</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <!-- ギルド長のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoguild.png" alt="ギルド長" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">ギルド長</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                {% if not my_user.guild %}
+                    ギルド長：ここは商人ギルドの一覧でございます。クリックすると詳細を確認できますぞ。<br>
+                    もしあなたが商人として名高き「侯爵」以上の爵位をお持ちなら、新たなギルドを結成することも可能ですぞ。
+                {% else %}
+                    ギルド長：こちらはギルド公館の一覧でございます。<br>
+                    他ギルドとの同盟や情勢を調査することも重要ですぞ。
+                {% endif %}
+        </div>
+
+        <div style="margin-bottom: var(--space-m); display: flex; gap: var(--space-s); align-items: center;">
+            {% if username and not my_user.guild %}
+                {% if my_user.dignity >= 16 %}
+                    <a href="action.py?mode=guild&action=build_form" class="btn btn--primary" style="text-decoration: none;">🏰 ギルドを結成する</a>
+                {% else %}
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">(爵位が侯爵以上で結成可能です)</span>
+                {% endif %}
+            {% elif username and my_user.guild %}
+                <a href="action.py?mode=guild&g={{ my_user.guild }}&mode=detail" class="btn btn--primary" style="text-decoration: none;">🛡️ 所属ギルド本部へ</a>
+            {% endif %}
+        </div>
+
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>順位</th>
+                        <th>ギルド名 (画像)</th>
+                        <th>資金 (残高)</th>
+                        <th>入金 / 出金</th>
+                        <th>割引率 / 会費</th>
+                        <th>メンバー</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for g in guilds %}
+                        <tr onmouseover="this.style.backgroundColor='#1e1e2e'" onmouseout="this.style.backgroundColor='transparent'">
+                            <td>No. {{ page + loop.index }}</td>
+                            <td>
+                                <div>
+                                    <img src="./image/guild/{{ g.code }}.gif" alt="{{ g.shortname }}" onerror="this.src='./image/b.gif'">
+                                    <div>
+                                        <a href="action.py?mode=guild&g={{ g.code }}&mode=detail">
+                                            {{ g.name }} ({{ g.shortname }})
+                                        </a>
+                                        <div>{{ g.comment }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {{ "{:,}".format(g.money) }} G
+                                {% if g.money < 0 %}
+                                    <span>(赤字)</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div>入: {{ "{:,}".format(g.get('in', 0)) }} G</div>
+                                <div>出: {{ "{:,}".format(g.get('out', 0)) }} G</div>
+                            </td>
+                            <td>
+                                <div>{{ (g.get('dealrate', 0) / 10) }}%</div>
+                                <div>会費: {{ (g.get('feerate', 0) / 10) }}%</div>
+                            </td>
+                            <td>
+                                <span>
+                                    {{ g.get('members', 0) }} 人
+                                </span>
+                                <div>{{ g.get('member', '') }}</div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6">
+                                現在結成されているギルドはありません。
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+
+        <!-- ページネーション -->
+        {% if total_guilds > p_rows %}
+            <div>
+                {% if page > 0 %}
+                    <a href="action.py?mode=guild&action=list&pg={{ page - p_rows }}">&laquo; 前のページ</a>
+                {% endif %}
+                {% if page + p_rows < total_guilds %}
+                    <a href="action.py?mode=guild&action=list&pg={{ page + p_rows }}">次のページ &raquo;</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

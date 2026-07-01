@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}探偵室 - {{ guild.name }}
+{% endblock %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=guild&g={{ guild_code }}&mode=detail">ギルド詳細に戻る</a>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <!-- 探偵室 -->
+    <div>
+        <h2 class="card-title">探偵室 (情報収集ログ)</h2>
+        <p>ギルド「{{ guild.name }}」の情報ネットワークが傍受・収集した市場およびギルド活動の裏履歴ログです。</p>
+
+        <div>
+            <div>
+                現在の情報収集レベル: <strong>{{ lv }}</strong> / 200
+                <div>
+                    (※ギルド資金 111,000G ごとにレベルが上昇し、より多くのログを遡って入手できます)
+                </div>
+            </div>
+            {% if lv > 20 %}
+                <span>暗号解読成功 (実名表示)</span>
+            {% else %}
+                <span>解読レベル不足 (匿名表示中)</span>
+            {% endif %}
+        </div>
+
+        <!-- ログの出力 -->
+        <div>
+            {% for log in logs %}
+                <div>
+                    <span>[{{ log.t | datetime_format('%m/%d %H:%M') }}]</span>
+                    <span>{{ log.shopname }}</span>：
+                    <span>{{ log.message }}</span>
+                </div>
+            {% else %}
+                <div>
+                    現在、傍受できた情報ログはありません。
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- ページネーション -->
+        {% if total_logs > p_rows %}
+            <div>
+                {% if page > 0 %}
+                    <a href="action.py?mode=guild&action=spy&pg={{ page - p_rows }}">&laquo; 前のページ</a>
+                {% endif %}
+                {% if page + p_rows < total_logs %}
+                    <a href="action.py?mode=guild&action=spy&pg={{ page + p_rows }}">次のページ &raquo;</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

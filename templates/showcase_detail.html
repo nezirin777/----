@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=stock">倉庫へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div>
+        <!-- ページタイトル -->
+        <div style="display: flex; align-items: center; gap: var(--space-m); margin-bottom: var(--space-l); border-bottom: 2px solid var(--text-color); padding-bottom: var(--space-m);">
+            <img src="./image/item-no-{{ item_id }}.png" alt="{{ item_name }}" style="width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));" onerror="this.src='./image/item-no-1.png'">
+            <div>
+                <h2 style="margin: 0; font-size: 1.5rem; color: var(--text-color);">店頭出品設定</h2>
+                <p style="margin: 0; font-size: 0.9rem; color: #555;">選択したアイテムをあなたのお店の陳列棚に並べます。</p>
+            </div>
+        </div>
+
+        <!-- 2カラム構成 (item_detail.html とデザインを統一) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l); margin-bottom: var(--space-l);">
+            <!-- 左側：商品スペックテーブル -->
+            <div>
+                <h3 style="margin-top: 0; font-size: 1.1rem; border-left: 4px solid var(--color-primary); padding-left: 8px; margin-bottom: var(--space-m);">📊 商品スペック</h3>
+                <div class="table-wrapper">
+                    <table class="data-table" style="width: 100%;">
+                        <tbody>
+                            <tr>
+                                <th style="width: 35%; text-align: left; background-color: #f9fafb;">分類</th>
+                                <td><span style="font-size: 0.85rem; color: #666; font-weight: bold; background-color: #e5e7eb; padding: 2px 8px; border-radius: var(--radius-s);">{{ type }}</span></td>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; background-color: #f9fafb;">商品説明</th>
+                                <td style="font-size: 0.9rem; line-height: 1.4;">{{ item_info }}</td>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; background-color: #f9fafb;">標準価格</th>
+                                <td><strong>{{ "{:,}".format(std_price) }} 円</strong></td>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; background-color: #f9fafb;">維持費 (1T)</th>
+                                <td>{{ "{:,}".format(cost) }} 円</td>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; background-color: #f9fafb;">自店在庫</th>
+                                <td><strong>{{ stock }}</strong> {{ scale }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 右側：出品設定フォーム (カード化して操作しやすく改善) -->
+            <div style="background-color: #f9fafb; border: 1px solid var(--gray); padding: var(--space-m); border-radius: var(--radius-m); display: flex; flex-direction: column; justify-content: center;">
+                <h3 style="margin-top: 0; font-size: 1.1rem; border-left: 4px solid #10b981; padding-left: 8px; margin-bottom: var(--space-m);">⚙️ 出品条件の設定</h3>
+                
+                <form action="action.py" method="POST" style="display: flex; flex-direction: column; gap: var(--space-m);">
+                    <input type="hidden" name="mode" value="showcase_action">
+                    <input type="hidden" name="item" value="{{ item_id }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <!-- 1. スロット選択 -->
+                    <div>
+                        <label for="no" style="font-size: 0.9rem; font-weight: bold; display: block; margin-bottom: 6px; color: #4b5563;">陳列する棚スロット</label>
+                        <select class="form-control" name="no" id="no" style="width: 100%; padding: 8px;">
+                            {% for shelf in shelves %}
+                                <option value="{{ shelf.no }}">{{ shelf.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- 2. 価格設定 -->
+                    <div>
+                        <label for="per" style="font-size: 0.9rem; font-weight: bold; display: block; margin-bottom: 6px; color: #4b5563;">販売価格の設定</label>
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px;">
+                            <span style="font-size: 0.9rem;">標準価格の</span>
+                            <select class="form-control" name="per" id="per" style="padding: 6px; min-width: 100px;">
+                                <option value="50">5割引</option>
+                                <option value="60">4割引</option>
+                                <option value="70">3割引</option>
+                                <option value="80">2割引</option>
+                                <option value="90">1割引</option>
+                                <option value="100" selected>まま</option>
+                                <option value="110">1割増</option>
+                                <option value="120">2割増</option>
+                                <option value="130">3割増</option>
+                                <option value="150">5割増</option>
+                                <option value="200">2倍</option>
+                            </select>
+                            
+                            <span style="font-size: 0.9rem;">、または直接指定：</span>
+                            <input class="form-control" type="text" name="prc" id="prc" placeholder="価格" style="width: 100px; padding: 6px;">
+                            <span style="font-size: 0.9rem;">円</span>
+                        </div>
+                        <small style="color: #6b7280; font-size: 0.8rem; display: block; margin-top: 4px;">※直接指定に価格を入力した場合、そちらが最優先されます。</small>
+                    </div>
+
+                    <!-- 3. アクションボタン -->
+                    <div style="display: flex; gap: var(--space-s); margin-top: var(--space-s); border-top: 1px dashed #d1d5db; padding-top: var(--space-m);">
+                        <a href="action.py?mode=stock" class="btn btn--secondary" style="flex: 1; text-align: center; text-decoration: none; padding: 10px; font-weight: bold; border-radius: var(--radius-s);">
+                            キャンセル
+                        </a>
+                        <button class="btn btn--primary" type="submit" style="flex: 2; padding: 10px; font-weight: bold; background-color: #10b981; border-color: #10b981; color: white; border-radius: var(--radius-s); box-shadow: var(--shadow-sm); transition: all 0.2s;" onmouseover="this.style.backgroundColor='#059669'; this.style.borderColor='#059669';" onmouseout="this.style.backgroundColor='#10b981'; this.style.borderColor='#10b981';">
+                            陳列する (時間 {{ usetime_str }} 消費)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">🏰 領主政務室</h2>
+
+        <!-- 大臣のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaominister.png" alt="大臣" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">大臣</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                これはこれは領主様。ご機嫌うるわしゅうございます。<br>
+                政治のことなどこの大臣にお任せくださればよいものを、ご熱心ですな。<br>
+                街の税率や対策費（治安・開拓）をお決めください。
+            </div>
+        </div>
+
+        <!-- 1. 内政設定 -->
+        <h3 class="card-title">●内政設定</h3>
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="inside">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="table-wrapper">
+<table class="data-table">
+                <tr><th>街資金</th><td><strong>{{ state_money | int }}円</strong></td></tr>
+                <tr><th>税収見込み</th><td>{{ tax_estimate | int }}円</td></tr>
+            </table>
+</div>
+
+
+            <div>
+                <label for="taxrate">税率 (%) <small>(最大: 40%)</small></label>
+                <input class="form-control" type="number" name="taxrate" id="taxrate" min="0" max="40" value="{{ taxrate }}">
+            </div>
+            
+            <div>
+                <label for="devem">開拓対策費 (円) <small>(最大: 10,000,000円)</small></label>
+                <input class="form-control" type="number" name="devem" id="devem" min="0" max="10000000" value="{{ devem }}">
+            </div>
+
+            <div>
+                <label for="safem">治安対策費 (円) <small>(最大: 10,000,000円)</small></label>
+                <input class="form-control" type="number" name="safem" id="safem" min="0" max="10000000" value="{{ safem }}">
+            </div>
+
+            <button class="btn btn--primary" type="submit">以上の内容で決定</button>
+        </form>
+
+        <!-- 2. 賞罰 (個別税率) -->
+        <h3 class="card-title">●個別税率 (賞罰)</h3>
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="taxside">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div>
+                <select class="form-control" name="tg">
+                    {% for shop in shop_options %}
+                        <option value="{{ shop.id }}">{{ shop.shopname }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            の税率を
+            <div>
+                <select class="form-control" name="md">
+                    <option value="normal">通常</option>
+                    <option value="free">免除</option>
+                    <option value="double">2倍</option>
+                </select>
+            </div>
+            に
+            <button class="btn btn--primary" type="submit">設定する</button>
+        </form>
+
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="treset">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn--primary" type="submit">すべての店の税率を通常にリセット</button>
+        </form>
+
+        <!-- 3. 店舗取り締まり -->
+        <h3 class="card-title">●店舗取り締まり</h3>
+        {% if can_expose %}
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="expose">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div>
+                    <select class="form-control" name="tg">
+                        {% for shop in shop_options %}
+                            <option value="{{ shop.id }}">{{ shop.shopname }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                を軍隊で
+                <button class="btn btn--primary" type="submit">取り締まる</button>
+                <small>(費用: 1,000,000円)</small>
+            </form>
+        {% else %}
+            <div>
+                <p>⚠️ 取り締まりに必要な条件（街資金100万以上、かつ正規護衛軍2000人以上）を満たしていません。</p>
+            </div>
+        {% endif %}
+
+        <!-- 4. 軍事設定 (兵力増強・削減) -->
+        <h3 class="card-title">●軍事設定</h3>
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <tr><th>現在の兵力</th><td><strong>{{ total_army }}人</strong> <small>(正規軍: {{ army_regular }}人, 義勇軍: {{ army_yugi }}人)</small></td></tr>
+                <tr><th>兵力維持費</th><td>{{ army_cost_total | int }}円 <small>(正規軍1人あたり: {{ army_cost_unit }}円)</small></td></tr>
+            </table>
+</div>
+
+
+            <div>
+                <!-- 兵力増強 -->
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="outside">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <span>●兵力増強 : </span>
+                    <select class="form-control" name="cnt1">
+                        <option value="0">なし</option>
+                        {% for val in hire_options %}
+                            <option value="{{ val }}">{{ val }}人</option>
+                        {% endfor %}
+                    </select>
+                    人、もしくは直接
+                    <input class="form-control" type="number" name="cnt2" placeholder="人数"> 人を
+                    <button class="btn btn--primary" type="submit">増強する</button> <small>(1人あたり 1,200円)</small>
+                </form>
+
+                <!-- 兵力削減 -->
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="outdel">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <span>●兵力削減 : </span>
+                    <select class="form-control" name="cnt1">
+                        <option value="0">なし</option>
+                        {% for val in del_options %}
+                            <option value="{{ val }}">{{ val }}人</option>
+                        {% endfor %}
+                    </select>
+                    人、もしくは直接
+                    <input class="form-control" type="number" name="cnt2" placeholder="人数"> 人を
+                    <button class="btn btn--primary" type="submit">解雇する</button>
+                </form>
+            </div>
+        </div>
+
+        <div>
+            <a href="action.py?mode=lord">領主邸トップへ戻る</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

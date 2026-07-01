@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}ギルド管理
+{% endblock %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=guild&action=list">ギルド一覧へ</a>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">
+            {% if mode == "build" %}
+                ギルド結成宣言
+            {% else %}
+                ギルド執務室 (設定編集)
+            {% endif %}
+        </h2>
+        <p>
+            {% if mode == "build" %}
+                新たなる伝説の幕開けです。どのようなギルドを結成しますか？
+            {% else %}
+                団長様、ギルドの方針や設定をこちらで変更・変更できます。
+            {% endif %}
+        </p>
+
+        <form action="action.py" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="mode" value="guild_action">
+            <input type="hidden" name="action" value="{{ mode }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            {% if mode == "build" %}
+                <!-- ギルドコード (新規のみ) -->
+                <div>
+                    <label for="code">ギルドコード <span>*必須</span></label>
+                    <input class="form-control" type="text" name="code" id="code" placeholder="半角小文字英字のみ(10文字以内)" required>
+                    <small>例: alpha, dragon などの重複していない半角小文字英字。一度決めたら変更できません。</small>
+                </div>
+            {% else %}
+                <div>
+                    <label>ギルドコード</label>
+                    <div>
+                        {{ guild_code }}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- ギルド正式名称 -->
+            <div>
+                <label for="name">ギルド正式名称 <span>*必須</span></label>
+                <input class="form-control" type="text" name="name" id="name" value="{{ guild.name or '' }}" placeholder="詳細表示の際に使われる名前 (全角15文字以内)" required>
+            </div>
+
+            <!-- ギルド通称 -->
+            <div>
+                <label for="shortname">ギルド通称 <span>*必須</span></label>
+                <input class="form-control" type="text" name="shortname" id="shortname" value="{{ guild.shortname or '' }}" placeholder="通常表示される名前 (全角6文字以内)" required>
+            </div>
+
+            <!-- ギルド画像アップロード -->
+            <div>
+                <label for="upfile">ギルドアイコン画像 {% if mode == "build" %}<span>*必須</span>{% endif %}</label>
+                <input type="file" name="upfile" id="upfile" {% if mode == "build" %}required{% endif %}>
+                <small>gif 形式画像ファイルのみ。推奨サイズ: 32×16ピクセル。</small>
+            </div>
+
+            <div>
+                <!-- ギルド割引増率 -->
+                <div>
+                    <label for="dealrate">ギルド取引割引増率 (10倍表記) <span>*必須</span></label>
+                    <input class="form-control" type="number" name="dealrate" id="dealrate" value="{{ guild.dealrate or 100 }}" min="10" max="500" required>
+                    <small>30%にするには300と入力(範囲: 10〜500)。</small>
+                </div>
+
+                <!-- ギルド会費率 -->
+                <div>
+                    <label for="feerate">会費率 (10倍表記) <span>*必須</span></label>
+                    <input class="form-control" type="number" name="feerate" id="feerate" value="{{ guild.feerate or 30 }}" min="10" max="500" required>
+                    <small>3%にするには30と入力(範囲: 10〜500)。</small>
+                </div>
+            </div>
+
+            <!-- メンバー呼称 -->
+            <div>
+                <label for="member">メンバーの呼称 <span>*必須</span></label>
+                <input class="form-control" type="text" name="member" id="member" value="{{ guild.member or '会員' }}" placeholder="「会員」「同志」「同志」など (全角3文字以内)" required>
+            </div>
+
+            <!-- ホームページURL -->
+            <div>
+                <label for="url">ギルドホームページURL</label>
+                <input class="form-control" type="text" name="url" id="url" value="{{ guild.url or 'http://' }}" placeholder="http://...">
+            </div>
+
+            <!-- 決め台詞 -->
+            <div>
+                <label for="comment">看板・決め台詞 <span>*必須</span></label>
+                <input class="form-control" type="text" name="comment" id="comment" value="{{ guild.comment or '' }}" placeholder="ギルド一覧に表示される一言メッセージ (全角15文字以内)" required>
+            </div>
+
+            <!-- 活動紹介 -->
+            <div>
+                <label for="appeal">活動紹介 <span>*必須</span></label>
+                <textarea class="form-control" name="appeal" id="appeal" rows="3" placeholder="ギルドの目的や活動についての紹介 (全角60文字以内)" required>{{ guild.appeal or '' }}</textarea>
+            </div>
+
+            <!-- 入団条件 -->
+            <div>
+                <label for="needed">入団条件 <span>*必須</span></label>
+                <textarea class="form-control" name="needed" id="needed" rows="3" placeholder="入団のための条件や問い合わせ先 (全角60文字以内)" required>{{ guild.needed or '' }}</textarea>
+            </div>
+
+            {% if mode == "edit" %}
+                <!-- 軍師任命 (編集時のみ) -->
+                <div>
+                    <label for="military_advisor">軍師の任命</label>
+                    <select class="form-control" name="military_advisor" id="military_advisor">
+                        <option value="">(任命しない / 解任)</option>
+                        {% for m in members %}
+                            {% if m.id != guild.leader %}
+                                <option value="{{ m.id }}" {% if guild.military_advisor == m.id %}selected{% endif %}>{{ m.shopname }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                    <small>軍師に任命されたメンバーは、団長と同じ人事権限（肩書き、除名、入団許可）を持つことができます。</small>
+                </div>
+            {% endif %}
+
+            <div>
+                {% if mode == "edit" %}
+                    <a href="action.py?mode=guild&g={{ guild_code }}&mode=detail">キャンセル</a>
+                {% else %}
+                    <a href="action.py?mode=guild&action=list">キャンセル</a>
+                {% endif %}
+                <button class="btn btn--primary" type="submit">
+                    {% if mode == "build" %}
+                        この内容で結成する
+                    {% else %}
+                        設定を保存する
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=slime&amp;action=ranch">牧場へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">{{ dra.name }}</h2>
+        <p>所有する競争竜または繁殖竜の詳細ステータスを確認し、引退や預託などの指示を行います。</p>
+
+        <div>
+            <!-- 左側: プロフィール概要 -->
+            <div>
+                <div>
+                    <img src="./image/dragon{% if is_pr %}{{ dra.fm + 3 }}{% else %}{{ dra.fm + 1 }}{% endif %}{{ dra.color + 1 }}.png" alt="{{ dra.name }}">
+                    <h3 class="card-title">{{ dra.name }}</h3>
+                    <span>
+                        オーナー: {{ owner_name }} | 毛色: {{ colors[dra.color] }}
+                    </span>
+                </div>
+<div class="table-wrapper">
+<table class="data-table">
+                    <tbody>
+                        <tr>
+                            <th>性別</th>
+                            <td>
+                                {% if dra.fm == 0 %}牡 (オス){% else %}牝 (メス){% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>種別</th>
+                            <td>
+                                {% if is_pr %}<span>繁殖竜</span>{% else %}<span>競争竜</span>{% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>距離適性</th>
+                            <td>
+                                {{ get_race_apt_desc(dra.apt, dra.fl) if 'get_race_apt_desc' in globals() else "2000m" }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>総獲得賞金</th>
+                            <td>{{ dra.prize }}万G</td>
+                        </tr>
+                        <tr>
+                            <th>戦績</th>
+                            <td>
+                                {{ dra.g1win }}-{{ dra.g2win }}-{{ dra.g3win }}-{{ dra.sdwin }}
+                            </td>
+                        </tr>
+                        {% if not is_pr %}
+                            <tr>
+                                <th>所属厩舎</th>
+                                <td>
+                                    {% if dra.stable == 0 %}未所属{% else %}厩舎 No.{{ dra.stable }}{% endif %}
+                                </td>
+                            </tr>
+                        {% endif %}
+                        {% if is_pr and dra.fm == 1 %}
+                            <tr>
+                                <th>交配状態</th>
+                                <td>
+                                    {% if breed_ready %}
+                                        <span>交配可能</span>
+                                    {% else %}
+                                        <span>交配不可（あと{{ breed_time_h }}時間{{ breed_time_m }}分）</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+</div>
+
+            </div>
+
+            <!-- 右側: 能力値ゲージとアクション -->
+            <div>
+                <!-- 能力値 -->
+                <div>
+                    <h3 class="card-title">📊 能力値（実測値 / 限界値）</h3>
+                    
+                    <div>
+                        {% for t in ["スピード (sp)", "勝負根性 (sr)", "瞬発力 (ag)", "パワー (pw)", "健康 (hl)", "柔軟性 (fl)"] %}
+                            {% set key = ["sp", "sr", "ag", "pw", "hl", "fl"][loop.index0] %}
+                            {% set val = dra[key]|default(0) %}
+                            {% set pot_key = ["spp", "srp", "agp", "pwp", "hlp", "flp"][loop.index0] %}
+                            {% set pot = dra[pot_key]|default(100) if not is_pr else val %}
+                            
+                            <div>
+                                <div>
+                                    <strong>{{ t }}</strong>
+                                    <span>{{ val }} / {{ pot }} (評価: <strong>{{ value_levels[(val / 100 * 6)|int] }}</strong>)</span>
+                                </div>
+                                
+                                <!-- 二重プログレスバーによるポテンシャル限界の視覚化 -->
+                                <div>
+                                    <!-- 限界値枠 (灰色) -->
+                                    <div style="width: {{ pot }}%; height: 100%; background: #45475a; position: absolute; left: 0; top: 0;"></div>
+                                    <!-- 現在値 (グラデーション) -->
+                                    <div style="width: {{ val }}%; height: 100%; background: linear-gradient(90deg, #f9e2af, #fab387); position: absolute; left: 0; top: 0;"></div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 競争ドラゴンの操作アクション -->
+                {% if not is_pr and dra.owner == my_id %}
+                    <div>
+                        <h3 class="card-title">⚙️ 各種手続き</h3>
+                        
+                        <div>
+                            <!-- 厩舎預託 -->
+                            {% if dra.stable == 0 %}
+                                <form action="action.py" method="POST">
+                                    <input type="hidden" name="mode" value="slime_action">
+                                    <input type="hidden" name="action" value="stable_ent">
+                                    <input type="hidden" name="dr" value="{{ dra.no }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    
+                                    <label><strong>厩舎に預託して調教を開始する:</strong></label>
+                                    <div>
+                                        <select class="form-control" name="st">
+                                            {% for st in my_stables %}
+                                                <option value="{{ st.no }}">{{ st.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button class="btn btn--primary" type="submit" {% if not my_stables %}disabled title="自分の厩舎がありません"{% endif %}>預託する</button>
+                                    </div>
+                                    {% if not my_stables %}
+                                        <span>※先に「厩舎」画面にて厩舎を設立してください。</span>
+                                    {% endif %}
+                                </form>
+                                <hr>
+                            {% endif %}
+
+                            <!-- 引退 -->
+                            <form action="action.py" method="POST">
+                                <input type="hidden" name="mode" value="slime_action">
+                                <input type="hidden" name="action" value="retire">
+                                <input type="hidden" name="dr" value="{{ dra.no }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                                <label><strong>ドラゴンの引退手続き:</strong></label>
+                                <p>確認のために「<strong>retire</strong>」と半角で入力し、引退ボタンを押してください。（※一度引退させると戻せません）</p>
+                                <div>
+                                    <input class="form-control" type="text" name="check" placeholder="retire" required>
+                                    <button class="btn btn--primary" type="submit" onclick="return confirm('本当にこのドラゴンを引退させますか？');">競走馬引退</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

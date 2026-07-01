@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=item_detail&item_id={{ item_id }}">商品詳細へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <!-- レシピタイトルと説明 -->
+        <div>
+            <div>
+                <div>
+                    <span>SYNTHESIS & USE</span>
+                    <h2 class="card-title">{{ recipe_name }}</h2>
+                </div>
+                <div>手元資金: <strong>{{ "{:,}".format(money) }} 円</strong></div>
+            </div>
+            <p>{{ recipe_info }}</p>
+        </div>
+
+        <div>
+            <!-- 必要条件チェック (2列分使う) -->
+            <div>
+                <h3 class="card-title">📋 必要経費・熟練条件</h3>
+                
+                <div>
+<div class="table-wrapper">
+<table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>項目</th>
+                                <th>必要値</th>
+                                <th>現在の状態</th>
+                                <th>判定</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>手元資金</td>
+                                <td>{{ "{:,}".format(req_money) }} 円</td>
+                                <td>{{ "{:,}".format(money) }} 円</td>
+                                <td>
+                                    {% if money >= req_money %}
+                                    <span>✔️ OK</span>
+                                    {% else %}
+                                    <span>❌ 不足</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>経営時間</td>
+                                <td>{{ req_time_str }}</td>
+                                <td>-</td>
+                                <td>-</td>
+                            </tr>
+                            {% if need_exp_str != "なし" %}
+                            <tr>
+                                <td>熟練度</td>
+                                <td>{{ need_exp_str }} 以上</td>
+                                <td>{{ curr_exp_str }}</td>
+                                <td>
+                                    {% if need_exp_str == "なし" or curr_exp_str >= need_exp_str %}
+                                    <span>✔️ OK</span>
+                                    {% else %}
+                                    <span>❌ 不足</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% if need_job %}
+                            <tr>
+                                <td>必要職業</td>
+                                <td>{{ need_job }}</td>
+                                <td>-</td>
+                                <td>-</td>
+                            </tr>
+                            {% endif %}
+                            {% if need_point %}
+                            <tr>
+                                <td>技術ポイント</td>
+                                <td>{{ need_point }} pt</td>
+                                <td>-</td>
+                                <td>-</td>
+                            </tr>
+                            {% endif %}
+                            {% if need_pop_str != "なし" %}
+                            <tr>
+                                <td>必要人気度</td>
+                                <td>{{ need_pop_str }} 以上</td>
+                                <td>-</td>
+                                <td>-</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+</div>
+
+                </div>
+
+                <h3 class="card-title">📦 必要材料の在庫状況</h3>
+                
+                <div>
+<div class="table-wrapper">
+<table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>材料名</th>
+                                <th>必要数 (1回分)</th>
+                                <th>倉庫の在庫</th>
+                                <th>判定</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mat in materials %}
+                            <tr>
+                                <td>{{ mat.name }}</td>
+                                <td>{{ mat.req }} 個</td>
+                                <td>{{ mat.stock }} 個</td>
+                                <td>
+                                    {% if mat.stock >= mat.req %}
+                                    <span>✔️ OK</span>
+                                    {% else %}
+                                    <span>❌ 不足</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4">材料の消費はありません。</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+</div>
+
+                </div>
+            </div>
+
+            <!-- 合成実行パネル (1列使う) -->
+            <div>
+                <h3 class="card-title">⚡ 合成の実行</h3>
+                
+                {% if warnings %}
+                <div>
+                    <div>⚠️ 合成を開始できません</div>
+                    <ul>
+                        {% for warn in warnings %}
+                        <li>{{ warn }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div>
+                    <div>最大合成可能数</div>
+                    <div>{{ max_count }} <span>回</span></div>
+                </div>
+
+                {% if max_count > 0 and not warnings %}
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="item_s">
+                    <input type="hidden" name="item_id" value="{{ item_id }}">
+                    <input type="hidden" name="recipe_index" value="{{ recipe_index }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="s" value="{{ csrf_token }}">
+
+                    <div>
+                        <label>実行回数を選択</label>
+                        <select class="form-control" name="count">
+                            {% for opt in count_options %}
+                            <option value="{{ opt }}">{{ opt }} 回</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit">
+                        🚀 合成を実行する
+                    </button>
+                </form>
+                {% else %}
+                <button class="btn btn--primary" disabled>
+                    合成不可
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

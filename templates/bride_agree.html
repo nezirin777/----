@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">💌 プロポーズへの返答</h2>
+
+        <div>
+        <!-- 神父のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaofather.png" alt="神父" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">神父</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                {% if is_receiver %}
+                    婚姻の誓いを受け入れる準備はできていますか？<br>
+                    ・結婚承諾には、あなたも結婚資金として<b>500万円</b>が必要です。<br>
+                    ・一度結ばれたら、お互い助け合って店を営んでいくのですよ。
+                {% elif is_sender %}
+                    プロポーズを取りやめるつもりですか？<br>
+                    少し恥ずかしいかもしれませんが、まだ決定前なら預けた500万円は手元に戻りますよ。
+                {% else %}
+                    おや、野次馬さんですか。<br>
+                    今は二人だけの神聖な対話です。あたたかく見守ってあげなさい。
+                {% endif %}
+            </div>
+        </div>
+        </div>
+
+        {% if is_receiver %}
+            <!-- 承諾フォーム -->
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="agree">
+                <input type="hidden" name="idx" value="{{ bride_no }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <p>
+                    私、<strong>{{ my_shop }}</strong> の店長は、<br>
+                    <strong>{{ partner_name }}（{{ partner_shop }}）</strong> からの結婚の申し込みを承諾し、<br>
+                    健やかなる時も病める時も、その身を共にする事を誓います。
+                </p>
+
+                <div>
+                    <button class="btn btn--primary" type="submit">承諾して結婚を誓います</button>
+                </div>
+            </form>
+
+            <!-- 拒否フォーム -->
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="dis">
+                <input type="hidden" name="idx" value="{{ bride_no }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <p>プロポーズをお断りする場合は、以下から辞退の手続きをしてください。（相手の資金500万は返却されます）</p>
+                <div>
+                    <button class="btn btn--primary" type="submit">ごめんなさい（お断りする）</button>
+                </div>
+            </form>
+        {% elif is_sender %}
+            <!-- 撤回フォーム -->
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="end">
+                <input type="hidden" name="idx" value="{{ bride_no }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <p>プロポーズを取りやめますか？</p>
+                <div>
+                    <button class="btn btn--primary" type="submit">プロポーズを取りやめる</button>
+                </div>
+            </form>
+        {% endif %}
+
+        <div>
+            <a href="action.py?mode=bride">教会に戻る</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

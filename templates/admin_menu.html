@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}管理メニュー - 商人物語
+{% endblock %}
+
+{% block navigation %}
+<div>
+    <a href="index.py">トップへ戻る</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <h2 class="card-title">管理者用管理メニュー</h2>
+    
+    <div>
+        <!-- 1. メンテナンスモード管理 -->
+        <div>
+            <h3 class="card-title">メンテナンスモード</h3>
+            <p>ゲーム全体のメンテナンス状態を切り替えます。</p>
+            <div>
+                現在のステータス: <strong>{% if maintenance %}メンテナンス中 (アクセス遮断中){% else %}通常稼働中 (一般公開中){% endif %}</strong>
+            </div>
+            <div>
+                {% if maintenance %}
+                    <form action="action.py" method="POST">
+                        <input type="hidden" name="mode" value="admin_action">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action_mode" value="menteoff">
+                        <button class="btn btn--primary" type="submit">メンテナンス解除 (一般公開開始)</button>
+                    </form>
+                {% else %}
+                    <form action="action.py" method="POST">
+                        <input type="hidden" name="mode" value="admin_action">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action_mode" value="menteon">
+                        <button class="btn btn--primary" type="submit" onclick="return confirm('メンテナンスモードに移行しますか？一般プレイヤーのアクセスが遮断されます。');">メンテナンス開始 (アクセス遮断)</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 2. 賞金 (資金) 授与 -->
+        <div>
+            <h3 class="card-title">資金の賞品授与</h3>
+            <p>指定した店舗または全員にゲーム内通貨を配布します。</p>
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="admin_action">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action_mode" value="moneygift">
+                
+                <div>
+                    <label for="money_target">対象店舗</label>
+                    <select class="form-control" id="money_target" name="target" required>
+                        <option value="all">全員に配布 (全体授与)</option>
+                        {% for u in users %}
+                            <option value="{{ u.id }}">{{ u.shopname }} (店長: {{ u.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="money_amount">配布金額 (G)</label>
+                    <input class="form-control" type="number" id="money_amount" name="amount" min="1" value="100000" required>
+                </div>
+                
+                <button class="btn btn--primary" type="submit" onclick="return confirm('指定した条件で資金を授与しますか？');">資金を授与する</button>
+            </form>
+        </div>
+
+        <!-- 3. アイテム賞品授与 -->
+        <div>
+            <h3 class="card-title">アイテムの賞品授与</h3>
+            <p>指定した店舗または全員にアイテムを配布します。</p>
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="admin_action">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action_mode" value="itemgift">
+                
+                <div>
+                    <label for="item_target">対象店舗</label>
+                    <select class="form-control" id="item_target" name="target" required>
+                        <option value="all">全員に配布 (全体授与)</option>
+                        {% for u in users %}
+                            <option value="{{ u.id }}">{{ u.shopname }} (店長: {{ u.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="item_id">配布アイテム</label>
+                    <select class="form-control" id="item_id" name="item_id" required>
+                        {% for item in items %}
+                            <option value="{{ item.id }}">{{ item.name }} (ID: {{ item.id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="item_count">個数</label>
+                    <input class="form-control" type="number" id="item_count" name="count" min="1" max="999" value="1" required>
+                </div>
+                
+                <button class="btn btn--primary" type="submit" onclick="return confirm('指定した条件でアイテムを授与しますか？');">アイテムを授与する</button>
+            </form>
+        </div>
+
+        <!-- 4. 店舗規制・追放 (BAN) -->
+        <div>
+            <h3 class="card-title">店舗規制・強制閉店</h3>
+            <p>特定の店舗のアカウント凍結、解除、または完全削除を行います。</p>
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="admin_action">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action_mode" value="ban">
+                
+                <div>
+                    <label for="ban_target">対象店舗</label>
+                    <select class="form-control" id="ban_target" name="target_id" required>
+                        <option value="" disabled selected>店舗を選択してください...</option>
+                        {% for u in users %}
+                            <option value="{{ u.id }}">
+                                {{ u.shopname }} (店長: {{ u.name }}) 
+                                {% if u.blocklogin == 1 %}[凍結中]{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="ban_type">規制アクション</label>
+                    <select class="form-control" id="ban_type" name="ban_type" required>
+                        <option value="freeze">店舗の凍結 (一時アクセス拒否)</option>
+                        <option value="unfreeze">店舗の凍結解除 (アクセス再開)</option>
+                        <option value="delete">強制閉店 (店舗詳細・インデックス完全削除)</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn--primary" type="submit" onclick="return confirm('本当にこの規制アクションを実行しますか？強制閉店の場合はデータを元に戻せません。');">規制を実行する</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

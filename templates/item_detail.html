@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=stock">倉庫へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div>
+        <!-- アイテム詳細ヘッダー -->
+        <div style="display: flex; align-items: center; gap: var(--space-m); margin-bottom: var(--space-l); border-bottom: 2px solid var(--text-color); padding-bottom: var(--space-m);">
+            <img src="./image/item-no-{{ item_id }}.png" alt="{{ name }}" style="width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));" onerror="this.src='./image/item-no-1.png'">
+            <div>
+                <h2 style="margin: 0; font-size: 1.5rem; color: var(--text-color);">{{ name }}</h2>
+                <span style="font-size: 0.85rem; color: #666; font-weight: bold; background-color: #e5e7eb; padding: 2px 8px; border-radius: var(--radius-s);">{{ type }}</span>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l); margin-bottom: var(--space-l);">
+            <!-- 左側：基本属性テーブル (テキスト羅列を表形式に改善) -->
+            <div>
+                <h3 style="margin-top: 0; font-size: 1.1rem; border-left: 4px solid var(--color-primary); padding-left: 8px; margin-bottom: var(--space-m);">📊 商品スペック</h3>
+                <div class="table-wrapper">
+                    <table class="data-table" style="width: 100%;">
+                        <tbody>
+                            <tr>
+                                <th style="width: 35%; text-align: left; background-color: #f9fafb;">倉庫在庫</th>
+                                <td><strong>{{ stock }}</strong> {{ scale }}</td>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; background-color: #f9fafb;">仕入原価</th>
+                                <td><strong style="color: #1d4ed8;">{{ "{:,}".format(price) }}</strong> 円</td>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; background-color: #f9fafb;">維持費 (1T)</th>
+                                <td>{{ "{:,}".format(cost) }} 円</td>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; background-color: #f9fafb;">アイテム説明</th>
+                                <td style="font-size: 0.9rem; line-height: 1.4;">{{ info }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 右側：操作アクション (出品リンクを大ボタン化、廃棄を目立たなく改善) -->
+            <div style="background-color: #f9fafb; border: 1px solid var(--gray); padding: var(--space-m); border-radius: var(--radius-m); display: flex; flex-direction: column; justify-content: center; gap: var(--space-m);">
+                <h3 style="margin-top: 0; font-size: 1.1rem; border-left: 4px solid #10b981; padding-left: 8px; margin-bottom: var(--space-s);">⚙️ アクション選択</h3>
+                
+                <!-- 出品ボタン (主アクション: 目立つ大きなボタン) -->
+                <div>
+                    {% if can_sell %}
+                    <a href="action.py?mode=showcase_detail&item_id={{ item_id }}" class="btn btn--primary" style="display: block; text-align: center; font-size: 1.1rem; padding: 12px; font-weight: bold; background-color: #10b981; border-color: #10b981; text-decoration: none; color: white; border-radius: var(--radius-s); box-shadow: var(--shadow-sm); transition: all 0.2s;" onmouseover="this.style.backgroundColor='#059669'; this.style.borderColor='#059669';" onmouseout="this.style.backgroundColor='#10b981'; this.style.borderColor='#10b981';">
+                        🏷️ 店頭の陳列棚へ出品する
+                    </a>
+                    {% else %}
+                    <button class="btn btn--primary" disabled style="width: 100%; padding: 12px; font-size: 1.1rem; background-color: #9ca3af; border-color: #9ca3af;">
+                        🔒 このアイテムは非売品です
+                    </button>
+                    {% endif %}
+                </div>
+
+                <!-- 廃棄エリア (従アクション: 目立たないようにコンパクトに折りたたみ) -->
+                {% if can_trash %}
+                <div style="border-top: 1px dashed #d1d5db; padding-top: var(--space-m);">
+                    <form action="action.py" method="POST" onsubmit="return confirm('本当にこのアイテムを廃棄しますか？戻すことはできません。')" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-s);">
+                        <input type="hidden" name="mode" value="item_s">
+                        <input type="hidden" name="action" value="trash">
+                        <input type="hidden" name="item_id" value="{{ item_id }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="s" value="{{ csrf_token }}">
+                        
+                        <div style="display: flex; align-items: center; gap: 4px; flex-grow: 1;">
+                            <span style="font-size: 0.85rem; font-weight: bold; white-space: nowrap; color: #4b5563;">廃棄数:</span>
+                            <select class="form-control" name="count" style="padding: 4px 8px; font-size: 0.85rem; min-width: 80px;">
+                                <option value="1">1 {{ scale }}</option>
+                                {% if stock >= 5 %}<option value="5">5 {{ scale }}</option>{% endif %}
+                                {% if stock >= 10 %}<option value="10">10 {{ scale }}</option>{% endif %}
+                                <option value="{{ stock }}">全部 ({{ stock }}{{ scale }})</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn btn--secondary" type="submit" style="font-size: 0.85rem; padding: 6px 12px; background-color: #fee2e2; border-color: #fca5a5; color: #dc2626; font-weight: bold; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#fca5a5'; this.style.color='#ffffff';" onmouseout="this.style.backgroundColor='#fee2e2'; this.style.color='#dc2626';">
+                            🗑️ 廃棄する
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 合成・使用レシピ一覧 -->
+        <div style="border-top: 2px solid var(--text-color); padding-top: var(--space-l); margin-top: var(--space-l);">
+            <h3 class="card-title" style="margin-bottom: var(--space-m);">🧪 使用・合成レシピ</h3>
+            
+            {% if recipes %}
+            <p style="margin-top: 0; color: #4b5563; font-size: 0.95rem;">このアイテムを使用して以下の効果を発動したり、新しいアイテムを合成・作成したりできます。</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-m);">
+                {% for recipe in recipes %}
+                <div style="background-color: #f9fafb; border: 1px solid var(--gray); padding: var(--space-m); border-radius: var(--radius-m); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-s); transition: all 0.2s ease;" onmouseover="this.style.borderColor='#1d4ed8'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--gray)'; this.style.transform='none'">
+                    <div>
+                        <h4 style="margin: 0; color: #1d4ed8; font-size: 1.1rem; margin-bottom: 4px;">{{ recipe.name }}</h4>
+                        <p style="margin: 0; font-size: 0.88rem; color: #4b5563; line-height: 1.4;">{{ recipe.info }}</p>
+                    </div>
+                    <div style="text-align: right; margin-top: var(--space-xs);">
+                        <a href="action.py?mode=item_m&item_id={{ item_id }}&recipe_index={{ recipe.index }}" class="btn btn--primary" style="display: inline-block; font-size: 0.85rem; padding: 6px 12px; text-decoration: none; font-weight: bold; color: white;">
+                            ⚡ {{ recipe.action }}する
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="background-color: #f3f4f6; border: 1px dashed var(--gray); padding: var(--space-m); border-radius: var(--radius-m); color: #4b5563; font-size: 0.95rem; line-height: 1.5;">
+                このアイテムには直接使用するレシピや合成効果はありません。陳列棚に並べて販売するか、他のアイテムの材料として使用してください。
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

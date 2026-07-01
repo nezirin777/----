@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-m);">
+    <a href="action.py?mode=slime&amp;action=info" class="tab-link {% if action == 'info' or not action %}active{% endif %}">📰 ドラゴンスポ</a>
+    <a href="action.py?mode=slime&amp;action=rd" class="tab-link {% if action == 'rd' and rcode != 1 %}active{% endif %}">🐲 登竜レース</a>
+    <a href="action.py?mode=slime&amp;action=rd&amp;code=1" class="tab-link {% if action == 'rd' and rcode == 1 %}active{% endif %}">🏆 重賞レース</a>
+    {% if username %}
+        <a href="action.py?mode=slime&amp;action=ranch" class="tab-link {% if action == 'ranch' %}active{% endif %}">🏡 牧場</a>
+        <a href="action.py?mode=slime&amp;action=stable" class="tab-link {% if action == 'stable' %}active{% endif %}">🐴 厩舎</a>
+        <a href="action.py?mode=slime&amp;action=jock" class="tab-link {% if action == 'jock' %}active{% endif %}">🏇 騎手</a>
+    {% endif %}
+</div>
+<div class="card">
+<div>
+    <div>
+        <!-- 厩舎のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoslime3.png" alt="ドラゴン" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">ドラゴン</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                {% if not my_st %}
+                    フォッフォッフォ、厩舎を持っておらんようじゃな。<br>
+                    厩舎を設立すれば、所属している競争竜を毎日「調教」して成長させることができるぞ。得意な調教指示を出したり、設備を「増築」して効率よく育てるのじゃ。（費用: 500,000G）
+                {% else %}
+                    こちらは <b>{{ my_st.name }}</b> でございます。<br>
+                    所属しているドラゴンの調教や厩舎設備の増築を行うことができますよ。毎日愛情を持って接してあげるのがコツでございます。
+                {% endif %}
+            </div>
+        </div>
+
+        <h2 class="card-title">厩舎管理</h2>
+        
+        {% if not my_st %}
+            <!-- 1. 厩舎未設立時の表示 -->
+            <div>
+
+            <div>
+                <h3 class="card-title">🐴 新しい厩舎を設立する</h3>
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="slime_action">
+                    <input type="hidden" name="action" value="stable_new">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div>
+                        <div>
+                            <label><strong>厩舎名:</strong></label>
+                            <input class="form-control" type="text" name="name" placeholder="例: キタノ厩舎" required>
+                        </div>
+
+                        <div>
+                            <label><strong>得意とするトレーニング（初期従業員）:</strong></label>
+                            <select class="form-control" name="emp">
+                                {% for t in trainings %}
+                                    <option value="{{ loop.index0 }}">{{ t }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit" onclick="return confirm('厩舎を設立します。よろしいですか？（費用: 500,000G）');">🐴 厩舎を設立する (費用 {{ "{:,}".format(st_est_cost) }}G)</button>
+                </form>
+            </div>
+        {% else %}
+            <!-- 2. 厩舎情報 -->
+            <div>
+                <div>
+                    <span>厩舎オーナー: {{ username }} 様</span>
+                    <strong>{{ my_st.name }}</strong>
+                </div>
+                <div>
+                    <div>
+                        <span>調教技術 / 管理 / 体重管理</span>
+                        <strong>{{ my_st.tr }} / {{ my_st.con }} / {{ my_st.wt }}</strong>
+                    </div>
+                    <div>
+                        <span>得意なトレーニング</span>
+                        <strong>{{ trainings[my_st.emp] }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 所属ドラゴン一覧 -->
+            <div>
+                <h3 class="card-title">🐴 所属している競争竜</h3>
+                
+                <div>
+<div class="table-wrapper">
+<table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>性別</th>
+                                <th>SP</th>
+                                <th>勝負</th>
+                                <th>瞬発</th>
+                                <th>パワ</th>
+                                <th>体調</th>
+                                <th>状態</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if my_stable_dragons %}
+                                {% for d in my_stable_dragons %}
+                                    <tr>
+                                        <td>
+                                            <a href="action.py?mode=slime&amp;action=detail&amp;dr={{ d.no }}">
+                                                <img src="./image/dragon{{ d.fm + 1 }}{{ d.color + 1 }}.png" alt="{{ d.name }}">
+                                                {{ d.name }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            {% if d.fm == 0 %}牡{% else %}牝{% endif %}
+                                        </td>
+                                        <td>{{ d.sp }}</td>
+                                        <td>{{ d.sr }}</td>
+                                        <td>{{ d.ag }}</td>
+                                        <td>{{ d.pw }}</td>
+                                        <td>{{ d.con }}%</td>
+                                        <td>
+                                            {% if d.race == 3 %}
+                                                <span>出走中</span>
+                                            {% elif d.race == 2 %}
+                                                <span>登録中</span>
+                                            {% else %}
+                                                <span>待機</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8">この厩舎に預けられている競争竜はありません。</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+</div>
+
+                </div>
+            </div>
+
+            <!-- 調教指示変更フォーム -->
+            <div>
+                <h3 class="card-title">📣 得意調教指示の変更</h3>
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="slime_action">
+                    <input type="hidden" name="action" value="stable_change">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div>
+                        <select class="form-control" name="emp">
+                            {% for t in trainings %}
+                                <option value="{{ loop.index0 }}" {% if my_st.emp == loop.index0 %}selected{% endif %}>{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn--primary" type="submit">指示を変更する</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 増築フォーム -->
+            <div>
+                <h3 class="card-title">🏗️ 調教施設の増築</h3>
+                <p>
+                    特定のトレーニング効果を高めるため、施設を増築します。（増築費用: {{ "{:,}".format(st_est_cost) }}G / レベル上限: 3）<br>
+                    ※増築は設立・拡張日数経過に応じて順次可能になります。
+                </p>
+
+                <div>
+                    {% for t in trainings %}
+                        {% set field_name = ["sp", "sr", "ag", "pw", "hl", "fl"][loop.index0] %}
+                        {% set lv = my_st[field_name]|default(0) %}
+                        <div>
+                            <div>
+                                <strong>{{ t }}</strong>
+                                <span>レベル: {{ lv }}/3</span>
+                            </div>
+                            <form action="action.py" method="POST">
+                                <input type="hidden" name="mode" value="slime_action">
+                                <input type="hidden" name="action" value="stable_large">
+                                <input type="hidden" name="lar" value="{{ loop.index0 }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button class="btn btn--primary" type="submit" {% if lv>= 3 %}disabled title="最大レベルです"{% endif %}>➕ 増築</button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ドラゴン預託フォーム -->
+            {% if free_dragons %}
+                <div>
+                    <h3 class="card-title">📥 競争竜を厩舎に預ける</h3>
+                    <form action="action.py" method="POST">
+                        <input type="hidden" name="mode" value="slime_action">
+                        <input type="hidden" name="action" value="stable_ent">
+                        <input type="hidden" name="st" value="{{ my_st.no }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                        <div>
+                            <select class="form-control" name="dr">
+                                {% for d in free_dragons %}
+                                    <option value="{{ d.no }}">{{ d.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn--primary" type="submit">厩舎に預託する</button>
+                        </div>
+                    </form>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

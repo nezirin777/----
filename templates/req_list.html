@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">依頼所</h2>
+        <p>他の店舗様からの依頼を達成したり、自分で新しい取引依頼を出すことができます。</p>
+
+        <!-- 看板娘アドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaohelp.png" alt="受付係" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">依頼所受付</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                {% if req_list %}
+                    これだけの依頼が出ているぜ。気になる取引があれば、詳細をクリックして確認してくれい！
+                {% else %}
+                    今のところ依頼はないぜ。何か必要なものがあれば、自分で依頼を出してみるかい？
+                {% endif %}
+            </div>
+        </div>
+
+        {% if username and my_req_count < request_capacity %}
+            <!-- アクションバー -->
+            <div>
+                <a href="action.py?mode=req&amp;form=make">📝 新しい依頼書を作成する</a>
+            </div>
+        {% endif %}
+
+        <!-- 依頼一覧テーブル -->
+        <div>
+            <h3 class="card-title">📋 依頼ボード</h3>
+            
+            {% if req_list %}
+                <div>
+<div class="table-wrapper">
+<table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>依頼品 (持ってきてほしいもの)</th>
+                                <th>報酬品 (お礼に渡すもの)</th>
+                                <th>依頼者</th>
+                                <th>状態</th>
+                                <th>期限</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in req_list %}
+                                <tr style="border-bottom: 1px solid #313244; font-size: 14px; background-color: {% if r.id == my_id %}#11111b{% else %}transparent{% endif %};">
+                                    <td>
+                                        {% if username %}
+                                            {% if r.mode != 0 and r.id == my_id %}
+                                                <!-- 自分の依頼で達成済みならダイレクトに回収アクションへのリンク -->
+                                                <a href="action.py?mode=req&amp;no={{ r.no }}">
+                                                    {{ r.prn_desc }}
+                                                </a>
+                                            {% else %}
+                                                <a href="action.py?mode=req&amp;no={{ r.no }}">
+                                                    {{ r.prn_desc }}
+                                                </a>
+                                            {% endif %}
+                                        {% else %}
+                                            <span>{{ r.prn_desc }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ r.itemno_desc }}
+                                    </td>
+                                    <td>
+                                        <strong style="color: {% if r.id == my_id %}#f38ba8{% else %}#a6adc8{% endif %};">
+                                            {{ r.shopname }}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        {% if r.mode != 0 %}
+                                            <span>達成</span>
+                                        {% else %}
+                                            <span>取引中</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ r.time_left_desc }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+</div>
+
+                </div>
+            {% else %}
+                <p>現在出されている依頼はありません。</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}ギルド人事管理
+{% endblock %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=guild&g={{ guild_code }}&mode=detail">ギルド詳細に戻る</a>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <!-- 人事公館カード -->
+    <div>
+        <h2 class="card-title">人事室・入団許可</h2>
+        <p>ギルド「{{ guild.name }}」のメンバー管理と入団審査・許可の手続きを行います。</p>
+
+        <!-- 1. 肩書き命名 -->
+        <div>
+            <h3 class="card-title">● 肩書き命名</h3>
+            <p>メンバーに独自の役職名・肩書きをつけることができます。(全角10文字以内)</p>
+            
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="guild_action">
+                <input type="hidden" name="action" value="member_name">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div>
+                    <select class="form-control" name="member_id" required>
+                        <option value="">(メンバーを選択)</option>
+                        {% for m in members %}
+                            <option value="{{ m.id }}">{{ m.shopname }}</option>
+                        {% endfor %}
+                    </select>
+                    <span>に授ける肩書き：</span>
+                    <input class="form-control" type="text" name="title_name" placeholder="例: 軍師、経理、同志" required>
+                    <button class="btn btn--primary" type="submit">命名する</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 2. 除名処分 -->
+        <div>
+            <h3 class="card-title">● 除名処分</h3>
+            <p>ギルドの輪を乱すメンバーをギルドから追放します。※団長自身を除名することはできません。</p>
+            
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="guild_action">
+                <input type="hidden" name="action" value="member_fire">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div>
+                    <select class="form-control" name="member_id" required>
+                        <option value="">(除名対象を選択)</option>
+                        {% for m in members %}
+                            {% if m.id != guild.leader %}
+                                <option value="{{ m.id }}">{{ m.shopname }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                    <span>確認文字列を入力：</span>
+                    <input class="form-control" type="text" name="verify_leave" placeholder="'leave'と入力" required>
+                    <button class="btn btn--primary" type="submit">除名処分にする</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 3. 入団許可 -->
+        <div>
+            <h3 class="card-title">● 入団許可の付与</h3>
+            <p>現在ギルドに所属していない店舗からの入団申請や勧誘に対して、許可を与えます。(有効期限: 48時間)</p>
+            
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="guild_action">
+                <input type="hidden" name="action" value="permit_entry">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div>
+                    <select class="form-control" name="player_id" required>
+                        <option value="">(無所属店舗を選択)</option>
+                        {% for p in non_guild_players %}
+                            <option value="{{ p.id }}">{{ p.shopname }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn--primary" type="submit">入団許可を出す</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 現在出している入団許可一覧 -->
+    <div>
+        <h3 class="card-title">現在発行中の入団許可リスト</h3>
+        
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>店名</th>
+                        <th>プレイヤーID</th>
+                        <th>残り有効期限</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in my_entries %}
+                        <tr>
+                            <td>{{ entry.shopname }}</td>
+                            <td>{{ entry.id }}</td>
+                            <td><strong>あと {{ entry.time_left }}</strong></td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3">
+                                現在、保留中の入団許可はありません。
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

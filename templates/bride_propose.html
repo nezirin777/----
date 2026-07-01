@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">💍 プロポーズの誓い</h2>
+
+        <!-- 神父のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaofather.png" alt="神父" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">神父</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                家族を持つことをお望みですか？ それなら次の注意をよく聴いてください。<br>
+                ・お互いに結婚資金が<b>500万円</b>かかります。<br>
+                ・結婚相手は慎重に選びなさい。その人と助け合っていけるかよく考えるのです。<br>
+                ・事前によく話し合いなさい。とつぜんプロポーズをしても相手は困るでしょう。<br>
+                ・プロポーズをした側が夫となり，受けた側が妻になります。
+            </div>
+        </div>
+
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="new">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div>
+                <label for="tg">プロポーズする相手の店長:</label>
+                <select class="form-control" name="tg" id="tg">
+                    {% for u in users %}
+                        <option value="{{ u.id }}">{{ u.name }} （{{ u.shopname }}）</option>
+                    {% else %}
+                        <option value="" disabled>現在、プロポーズ可能な独身の店長がいません。</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <p>
+                私、<strong>{{ name }}（{{ shopname }}）</strong> は、選択した相手を妻（夫）とし、<br>
+                健やかなる時も病める時も、その身を共にする事を誓います。
+            </p>
+
+            <div>
+                {% if users %}
+                    <button class="btn btn--primary" type="submit">誓います</button>
+                {% else %}
+                    <button class="btn btn--secondary" type="button" disabled>プロポーズできません</button>
+                {% endif %}
+                <a href="action.py?mode=bride">教会に戻る</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+{% endblock %}

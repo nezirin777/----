@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-m);">
+    <a href="action.py?mode=slime&amp;action=info" class="tab-link {% if action == 'info' or not action %}active{% endif %}">📰 ドラゴンスポ</a>
+    <a href="action.py?mode=slime&amp;action=rd" class="tab-link {% if action == 'rd' and rcode != 1 %}active{% endif %}">🐲 登竜レース</a>
+    <a href="action.py?mode=slime&amp;action=rd&amp;code=1" class="tab-link {% if action == 'rd' and rcode == 1 %}active{% endif %}">🏆 重賞レース</a>
+    {% if username %}
+        <a href="action.py?mode=slime&amp;action=ranch" class="tab-link {% if action == 'ranch' %}active{% endif %}">🏡 牧場</a>
+        <a href="action.py?mode=slime&amp;action=stable" class="tab-link {% if action == 'stable' %}active{% endif %}">🐴 厩舎</a>
+        <a href="action.py?mode=slime&amp;action=jock" class="tab-link {% if action == 'jock' %}active{% endif %}">🏇 騎手</a>
+    {% endif %}
+</div>
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">{{ title }}</h2>
+        <p>出走登録中のドラゴンの確認、または自分のドラゴンの出走手続きを行います。</p>
+
+        <!-- レース概要ボックス -->
+        <div>
+            <div>
+                <span>次回開催予定レース</span>
+                <strong>{{ race_name }}</strong>
+                <span>
+                    距離: <strong>{{ distance }}m</strong> | 天候: <strong>{{ weather }}</strong> | 馬場: <strong>{{ field }}</strong>
+                </span>
+            </div>
+            <div>
+                <span>1着賞金 / 2着 / 3着</span>
+                <strong>{{ p1 }}万G</strong>
+                <span> / {{ p2 }}万 / {{ p3 }}万</span>
+            </div>
+        </div>
+
+        {% if phase == 0 %}
+            <!-- レース主催者のアドバイザー吹き出し -->
+            <div class="npc-advisor">
+                <div class="npc-advisor__avatar-container">
+                    <img src="./image/kao/kaoslime2.png" alt="レース主催者" class="npc-advisor__avatar">
+                    <div class="npc-advisor__name">主催者</div>
+                </div>
+                <div class="npc-advisor__bubble">
+                    これより <b>{{ race_name }}</b> の出走登録を受け付けますぞ！<br>
+                    自慢の競争竜をエントリーさせて、栄光の賞金を勝ち取るのじゃ！
+                </div>
+            </div>
+
+            <!-- 1. 出走登録受付中 -->
+            <div>
+                <div>
+                    <h3 class="card-title">📥 登録受付中（締め切りまで: {{ time_left_h }}時間{{ time_left_m }}分）</h3>
+                </div>
+
+                <div>
+<div class="table-wrapper">
+<table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>枠番</th>
+                                <th>ドラゴン名</th>
+                                <th>牧場</th>
+                                <th>所属厩舎</th>
+                                <th>騎手</th>
+                                <th>獲得賞金</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if entries %}
+                                {% for ent in entries %}
+                                    <tr>
+                                        <td>No.{{ loop.index }}</td>
+                                        <td>
+                                            {{ ent.name }}
+                                        </td>
+                                        <td>{{ ent.rcname }}</td>
+                                        <td>{{ ent.stname or "なし" }}</td>
+                                        <td>{{ ent.jkname or "なし" }}</td>
+                                        <td>
+                                            {{ ent.prize }}万G
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6">現在登録されているドラゴンはありません。</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+</div>
+
+                </div>
+
+                {% if username %}
+                    <hr>
+                    
+                    <!-- 出走登録フォーム -->
+                    <h3 class="card-title">🏇 レースに出走登録する</h3>
+                    {% if my_dragons and my_jockeys %}
+                        <form action="action.py" method="POST">
+                            <input type="hidden" name="mode" value="slime_action">
+                            <input type="hidden" name="action" value="torace">
+                            <input type="hidden" name="rcode" value="{{ rcode }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                            <div>
+                                <div>
+                                    <label><strong>出走ドラゴン:</strong></label>
+                                    <select class="form-control" name="dr">
+                                        {% for d in my_dragons %}
+                                            <option value="{{ d.no }}">{{ d.name }} (賞金: {{ d.prize }}万G)</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label><strong>騎乗騎手:</strong></label>
+                                    <select class="form-control" name="jock">
+                                        {% for j in my_jockeys %}
+                                            <option value="{{ j.no }}">{{ j.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label><strong>作戦指示:</strong></label>
+                                <select class="form-control" name="str">
+                                    {% for s in strategies %}
+                                        <option value="{{ loop.index0 }}">{{ s }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <button class="btn btn--primary" type="submit" onclick="return confirm('出走登録を行います。よろしいですか？（登録料: 300G）');">🏇 出走登録 (登録料 300G)</button>
+                        </form>
+                    {% else %}
+                        <p>出走登録可能な競争竜、または空いている専属騎手がいません。（牧場や騎手の画面をご確認ください）</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% else %}
+            <!-- 2. レース進行中・実況 -->
+            <div>
+                <!-- アナウンサーのアドバイザー吹き出し -->
+                <div class="npc-advisor">
+                    <div class="npc-advisor__avatar-container">
+                        <img src="./image/kao/kaoslime6.png" alt="アナウンサー" class="npc-advisor__avatar">
+                        <div class="npc-advisor__name">実況</div>
+                    </div>
+                    <div class="npc-advisor__bubble" style="background-color: #1e1e2e; color: #a6e3a1; border-color: #a6e3a1; font-family: monospace; font-size: 0.95rem; line-height: 1.6; max-height: 450px; overflow-y: auto;">
+                        {{ log|safe }}
+                    </div>
+                </div>
+
+                <div style="margin-top: var(--space-s); color: var(--text-muted); font-size: 0.9rem;">
+                    ※このレースは時間経過で自動進行します（次回進行まで: あと{{ time_left_h }}時間{{ time_left_m }}分）。ページを再読み込みすると実況が更新されます。
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

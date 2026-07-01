@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div>
+        <h2 class="card-title">傭兵所 (防衛駐屯地)</h2>
+        <p>店舗防衛のためのドワーフ兵士の雇用・解雇、および非常時の武装や領主護衛軍への派遣手続きが行えます。</p>
+
+        <!-- 傭兵所案内人のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoarmy.png" alt="案内人" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">案内人</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                よく来たな！傭兵所には屈強なドワーフ兵士が揃っているぞ。<br>
+                雇用できる数は経営者の爵位によって制限がある。治安が乱れて反乱が起きたら、お前さんの兵士をどちらの陣営に加勢させるか決めてもらうぞ。
+            </div>
+        </div>
+
+        <!-- 現在のステータス (スペック表テーブル化によりただの羅列を改善) -->
+        <div style="margin-bottom: var(--space-l);">
+            <h3 style="margin-top: 0; font-size: 1.1rem; border-left: 4px solid var(--color-primary); padding-left: 8px; margin-bottom: var(--space-m);">⚔️ 駐屯ステータス</h3>
+            <div class="table-wrapper">
+                <table class="data-table" style="width: 100%;">
+                    <tbody>
+                        <tr>
+                            <th style="width: 25%; text-align: left; background-color: #f9fafb;">現在の爵位 / 上限</th>
+                            <td style="width: 25%;"><strong>{{ level_name }}</strong> ({{ limit_max }}人)</td>
+                            <th style="width: 25%; text-align: left; background-color: #f9fafb;">現在雇用中の兵士</th>
+                            <td style="width: 25%;"><strong>{{ current_army }}</strong> 人</td>
+                        </tr>
+                        <tr>
+                            <th style="text-align: left; background-color: #f9fafb;">傭兵雇用単価</th>
+                            <td><strong style="color: #1d4ed8;">{{ "{:,}".format(price) }}</strong> 円 / 人</td>
+                            <th style="text-align: left; background-color: #f9fafb;">現在の持ち時間</th>
+                            <td>{{ stock_time_str }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if is_rebel_active %}
+        <div style="background-color: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; padding: var(--space-m); border-radius: var(--radius-m); margin-bottom: var(--space-l); font-size: 0.95rem;">
+            🚨 <strong>非常事態警告: 街は現在反乱イベント中です！</strong> 兵士の雇用単価が1.5倍に上昇しています。<br>
+            {% if is_riot %}
+            現在、あなたの店舗は <strong style="text-decoration: underline;">反乱軍側</strong> として参戦中です。
+            {% else %}
+            現在、あなたの店舗は <strong style="text-decoration: underline;">中立/防衛側</strong> です。
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- アクションエリア (雇用と解雇を左右2カラムのカードで配置) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l); margin-bottom: var(--space-l);">
+            <!-- 1. 兵士雇用 -->
+            <div style="background-color: #f9fafb; border: 1px solid var(--gray); padding: var(--space-m); border-radius: var(--radius-m); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="margin-top: 0; font-size: 1.1rem; border-left: 4px solid #10b981; padding-left: 8px; margin-bottom: var(--space-s);">⚔️ ドワーフ兵士雇用</h3>
+                    <p style="font-size: 0.88rem; color: #4b5563; margin-top: 0; line-height: 1.4;">兵士を雇い入れることで、店舗の防衛や非常事態に備えます。（所要時間: 40分）</p>
+                </div>
+                
+                {% if options_buy %}
+                <form action="action.py" method="POST" style="display: flex; flex-direction: column; gap: var(--space-s); margin-top: var(--space-s);">
+                    <input type="hidden" name="mode" value="plus">
+                    <input type="hidden" name="key" value="army-s">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    
+                    <div>
+                        <label for="cnt1_buy" style="font-size: 0.85rem; font-weight: bold; color: #4b5563; display: block; margin-bottom: 4px;">人数を選択</label>
+                        <select class="form-control" id="cnt1_buy" name="cnt1" style="width: 100%; padding: 6px;">
+                            <option value="0" selected>-- 選択してください --</option>
+                            {% for opt in options_buy %}
+                            <option value="{{ opt.value }}">{{ opt.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div style="text-align: center; font-size: 0.8rem; color: #9ca3af; font-weight: bold;">または</div>
+                    <div>
+                        <label for="cnt2_buy" style="font-size: 0.85rem; font-weight: bold; color: #4b5563; display: block; margin-bottom: 4px;">直接数値で指定 (人)</label>
+                        <input class="form-control" type="number" id="cnt2_buy" name="cnt2" placeholder="例: 1000" min="1" style="width: 100%; padding: 6px;">
+                    </div>
+                    
+                    <button class="btn btn--primary" type="submit" style="width: 100%; padding: 10px; font-weight: bold; background-color: #10b981; border-color: #10b981; color: white; margin-top: var(--space-s);">
+                        ドワーフ兵士を雇用する
+                    </button>
+                </form>
+                {% else %}
+                <div style="background-color: #f3f4f6; padding: var(--space-m); border-radius: var(--radius-s); text-align: center; color: #6b7280; font-size: 0.9rem;">
+                    これ以上兵士を雇えません（上限に達しているか、資金不足です）。
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- 2. 兵士解雇 -->
+            <div style="background-color: #f9fafb; border: 1px solid var(--gray); padding: var(--space-m); border-radius: var(--radius-m); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="margin-top: 0; font-size: 1.1rem; border-left: 4px solid #ef4444; padding-left: 8px; margin-bottom: var(--space-s);">🛡️ 傭兵の解雇</h3>
+                    <p style="font-size: 0.88rem; color: #4b5563; margin-top: 0; line-height: 1.4;">不要になった傭兵を解雇し、日々の維持コストを削減します。（所要時間: 10分）</p>
+                </div>
+                
+                {% if current_army > 0 %}
+                <form action="action.py" method="POST" style="display: flex; flex-direction: column; gap: var(--space-s); margin-top: var(--space-s);">
+                    <input type="hidden" name="mode" value="fire">
+                    <input type="hidden" name="key" value="army-s">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    
+                    <div>
+                        <label for="cnt1_fire" style="font-size: 0.85rem; font-weight: bold; color: #4b5563; display: block; margin-bottom: 4px;">人数を選択</label>
+                        <select class="form-control" id="cnt1_fire" name="cnt1" style="width: 100%; padding: 6px;">
+                            <option value="0" selected>-- 選択してください --</option>
+                            {% for opt in options_fire %}
+                            <option value="{{ opt.value }}">{{ opt.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div style="text-align: center; font-size: 0.8rem; color: #9ca3af; font-weight: bold;">または</div>
+                    <div>
+                        <label for="cnt2_fire" style="font-size: 0.85rem; font-weight: bold; color: #4b5563; display: block; margin-bottom: 4px;">直接数値で指定 (人)</label>
+                        <input class="form-control" type="number" id="cnt2_fire" name="cnt2" placeholder="例: 1000" min="1" style="width: 100%; padding: 6px;">
+                    </div>
+                    
+                    <button class="btn btn--secondary" type="submit" style="width: 100%; padding: 10px; font-weight: bold; background-color: #fee2e2; border-color: #fca5a5; color: #dc2626; margin-top: var(--space-s);">
+                        傭兵を解雇する
+                    </button>
+                </form>
+                {% else %}
+                <div style="background-color: #f3f4f6; padding: var(--space-m); border-radius: var(--radius-s); text-align: center; color: #6b7280; font-size: 0.9rem;">
+                    解雇する兵士はいません。
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 軍事行動コマンド (非常時オプション) -->
+        {% if show_rebel or show_rebel_assist or show_guard_assist %}
+        <div style="border-top: 2px solid var(--text-color); padding-top: var(--space-l); margin-top: var(--space-l);">
+            <h3 class="card-title" style="margin-bottom: var(--space-m);">🚩 非常時の軍事・防衛指令</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-m);">
+                <!-- 武装蜂起 -->
+                {% if show_rebel %}
+                <div style="background-color: #fffbeb; border: 1px solid #fef3c7; padding: var(--space-m); border-radius: var(--radius-m); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <h4 style="margin: 0; color: #d97706; font-size: 1.1rem; margin-bottom: 6px;">🚩 武装蜂起（反乱開始）</h4>
+                        <p style="margin: 0; font-size: 0.85rem; color: #4b5563; line-height: 1.4;">領主に不満がある場合、傭兵 <strong>2,500人以上</strong> を率いて蜂起できます。街は3日間反乱状態になります。（所要時間: 30分）</p>
+                    </div>
+                    <form action="action.py" method="POST" style="margin-top: var(--space-s);">
+                        <input type="hidden" name="mode" value="rebelon">
+                        <input type="hidden" name="key" value="army-s">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div style="margin-bottom: 8px;">
+                            <label for="cmd_rebel" style="font-size: 0.75rem; font-weight: bold; color: #6b7280; display: block; margin-bottom: 2px;">確認キーワード (rebel と入力)</label>
+                            <input class="form-control" type="text" id="cmd_rebel" name="cmd" placeholder="rebel" required style="width: 100%; padding: 4px 8px; font-size: 0.85rem;">
+                        </div>
+                        <button class="btn btn--primary" type="submit" style="width: 100%; padding: 6px; font-size: 0.85rem; background-color: #d97706; border-color: #d97706;">武装蜂起する</button>
+                    </form>
+                </div>
+                {% endif %}
+
+                <!-- 反乱加勢 -->
+                {% if show_rebel_assist %}
+                <div style="background-color: #fff5f5; border: 1px solid #fee2e2; padding: var(--space-m); border-radius: var(--radius-m); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <h4 style="margin: 0; color: #dc2626; font-size: 1.1rem; margin-bottom: 6px;">🔥 反乱加勢（反乱軍へ参戦）</h4>
+                        <p style="margin: 0; font-size: 0.85rem; color: #4b5563; line-height: 1.4;">現在発生している街の反乱に同調し、反乱軍側として参戦し治安を揺さぶります。（所要時間: 20分）</p>
+                    </div>
+                    <form action="action.py" method="POST" style="margin-top: var(--space-s);">
+                        <input type="hidden" name="mode" value="rside">
+                        <input type="hidden" name="key" value="army-s">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div style="margin-bottom: 8px;">
+                            <label for="cmd_rside" style="font-size: 0.75rem; font-weight: bold; color: #6b7280; display: block; margin-bottom: 2px;">確認キーワード (rebel と入力)</label>
+                            <input class="form-control" type="text" id="cmd_rside" name="cmd" placeholder="rebel" required style="width: 100%; padding: 4px 8px; font-size: 0.85rem;">
+                        </div>
+                        <button class="btn btn--primary" type="submit" style="width: 100%; padding: 6px; font-size: 0.85rem; background-color: #dc2626; border-color: #dc2626;">反乱軍に加勢する</button>
+                    </form>
+                </div>
+                {% endif %}
+
+                <!-- 護衛協力 -->
+                {% if show_guard_assist %}
+                <div style="background-color: #f0fdf4; border: 1px solid #dcfce7; padding: var(--space-m); border-radius: var(--radius-m); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <h4 style="margin: 0; color: #16a34a; font-size: 1.1rem; margin-bottom: 6px;">🛡️ 護衛協力（領主軍への派遣）</h4>
+                        <p style="margin: 0; font-size: 0.85rem; color: #4b5563; line-height: 1.4;">反乱軍に対抗するため、<strong>自分が雇用しているすべての兵士</strong>を領主防衛軍（義勇兵）に派遣します。派遣した兵士は手元から消えます。（所要時間: 20分）</p>
+                    </div>
+                    <form action="action.py" method="POST" style="margin-top: var(--space-s);">
+                        <input type="hidden" name="mode" value="lside">
+                        <input type="hidden" name="key" value="army-s">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="btn btn--primary" type="submit" style="width: 100%; padding: 8px; font-size: 0.85rem; background-color: #16a34a; border-color: #16a34a; font-weight: bold;">
+                            護衛軍へ兵士を派遣する
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

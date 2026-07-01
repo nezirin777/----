@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップページへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <!-- 案内人のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoguide.png" alt="案内人" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">案内人</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                こちらが選択されたスレッドの詳細でございます。<br>
+                この発言（スレッド）に対して返信を投稿することができますよ。マナーを守って楽しく交流しましょう。
+            </div>
+        </div>
+
+        {% if selected_post %}
+            <!-- 記事詳細 -->
+            <div>
+                <div>
+                    <span>
+                        {% if selected_post.sml > 0 %}
+                            <span>
+                                {{ kind_list[selected_post.sml] }}
+                            </span>
+                        {% endif %}
+                        {{ selected_post.sub }}
+                    </span>
+                    <span>No.{{ selected_post.no }}</span>
+                </div>
+
+                <div>
+                    投稿者: <strong>{{ selected_post.name }}</strong> {% if selected_post.town %}({{ selected_post.town }}){% endif %}<br>
+                    投稿日: {{ selected_post.t|datetime_format if selected_post.t is defined else '-' }}
+                </div>
+
+                <div>{{ selected_post.msg|safe }}</div>
+            </div>
+
+            <!-- スレッド関連ツリー -->
+            {% if related_posts and related_posts|length > 1 %}
+                <div>
+                    <h3 class="card-title">🔗 関連発言ツリー</h3>
+                    <ul>
+                        {% for r in related_posts %}
+                            <li style="padding-left: {{ r.lx * 15 }}px; {% if r.no == selected_post.no %}background-color: rgba(137, 180, 250, 0.05); font-weight: bold; border-left: 3px solid var(--color-primary);{% endif %}">
+                                {% if r.lx > 0 %}└ {% endif %}
+                                <a href="action.py?mode=bbs&amp;action=msgview&amp;no={{ r.no }}&amp;oya={{ r.oya }}&amp;page={{ page }}" style="color: {% if r.no == selected_post.no %}var(--color-primary){% else %}#cdd6f4{% endif %};">
+                                    {{ r.sub }}
+                                </a> - <span>{{ r.name }}</span> (No.{{ r.no }})
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <!-- 返信フォーム -->
+            <div>
+                <h3 class="card-title">💬 返信を投稿する</h3>
+                
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="bbs_action">
+                    <input type="hidden" name="no" value="{{ selected_post.no }}">
+                    <input type="hidden" name="oya" value="{{ selected_post.oya }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    {% if username %}
+                        <!-- ログイン中の表示 -->
+                        <div>
+                            <label>お名前</label>
+                            <div>
+                                {{ username }}
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- ゲスト投稿用の入力 -->
+                        <div>
+                            <div>
+                                <label for="name">お名前</label>
+                                <input class="form-control" type="text" id="name" name="name" placeholder="登録した経営者名" required>
+                            </div>
+                            <div>
+                                <label for="password">パスワード</label>
+                                <input class="form-control" type="password" id="password" name="password" placeholder="登録時のパスワード" required>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div>
+                        <div>
+                            <label for="sub">タイトル</label>
+                            <input class="form-control" type="text" id="sub" name="sub" value="{{ res_sub }}" required>
+                        </div>
+                        <div>
+                            <label for="smail">区分</label>
+                            <select class="form-control" id="smail" name="smail">
+                                {% for kind in kind_list %}
+                                    <option value="{{ loop.index0 }}">{{ kind }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="message">メッセージ (改行は自動反映されます)</label>
+                        <textarea class="form-control" id="message" name="message" rows="5" required placeholder="返信内容を入力してください"></textarea>
+                    </div>
+
+                    <div>
+                        <a href="action.py?mode=bbs&amp;page={{ page }}">一覧へ戻る</a>
+                        <button class="btn btn--primary" type="submit">🚀 返信を投稿する</button>
+                    </div>
+                </form>
+            </div>
+        {% else %}
+            <div>指定された記事が見つかりません。</div>
+            <div>
+                <a href="action.py?mode=bbs&amp;page={{ page }}">一覧へ戻る</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

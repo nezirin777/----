@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 {% if shopname %}({{ shopname }}){% endif %}</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div>
+        <h2 class="card-title">住宅地</h2>
+        <p>街に開店している他店や教会が集まるエリアです。お店をクリックすると店舗の詳細や販売商品を確認できます。</p>
+
+        <!-- マップコンテナ (旧版の縦道路が完璧に繋がるレイアウトの再現) -->
+        <div style="display: flex; justify-content: center; margin-block: var(--space-l);">
+            <div style="border: 4px double var(--text-color); padding: 4px; background-color: #87af5f; display: inline-block;">
+                <table class="town-table" style="border-spacing: 0; border-collapse: collapse; margin: 0 auto; background-color: #87af5f;">
+                    <!-- 1行目: 建物スロット (0, 1, 縦道路B, 2, 3) -->
+                    <tr>
+                        {% for i in range(0, 2) %}
+                        {% set p = places[i] %}
+                        <td style="width: 128px; height: 80px; text-align: center; vertical-align: bottom; padding: 4px !important;">
+                            {% if p.link and p.name %}
+                            <a href="{{ p.link }}" title="{{ p.name }}{% if p.owner %} (経営者: {{ p.owner }}){% endif %}" style="text-decoration: none; display: block;">
+                                <img src="{{ p.img }}" alt="" class="town__img" style="width: 128px; height: 80px; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                                <div style="font-size: 0.7rem; color: #ffffff; font-weight: bold; background-color: rgba(0,0,0,0.65); padding: 1px 4px; border-radius: 3px; margin-top: 2px; line-height: 1.2; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline: auto;">{{ p.name }}</div>
+                            </a>
+                            {% else %}
+                            <img src="{{ tree_img }}" alt="" class="town__img" style="width: 128px; height: 80px;">
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+
+                        <!-- 縦道路 B (中央の縦道 rb) -->
+                        <td style="width: 32px; height: 80px; background-image: url('{{ road_b }}'); background-size: cover; image-rendering: pixelated; text-align: center; vertical-align: middle; padding: 0 !important;">
+                            <!-- 道路上のダミースペース -->
+                        </td>
+
+                        {% for i in range(2, 4) %}
+                        {% set p = places[i] %}
+                        <td style="width: 128px; height: 80px; text-align: center; vertical-align: bottom; padding: 4px !important;">
+                            {% if p.link and p.name %}
+                            <a href="{{ p.link }}" title="{{ p.name }}{% if p.owner %} (経営者: {{ p.owner }}){% endif %}" style="text-decoration: none; display: block;">
+                                <img src="{{ p.img }}" alt="" class="town__img" style="width: 128px; height: 80px; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                                <div style="font-size: 0.7rem; color: #ffffff; font-weight: bold; background-color: rgba(0,0,0,0.65); padding: 1px 4px; border-radius: 3px; margin-top: 2px; line-height: 1.2; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline: auto;">{{ p.name }}</div>
+                            </a>
+                            {% else %}
+                            <img src="{{ tree_img }}" alt="" class="town__img" style="width: 128px; height: 80px;">
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+
+                    <!-- 2行目: 道路行 1 (横道路 A, 中央に交差点 rc) -->
+                    <tr>
+                        <td colspan="2" style="height: 32px; background-image: url('{{ road_a }}'); background-size: contain; image-rendering: pixelated; text-align: right; vertical-align: middle; padding: 0 var(--space-s) !important;">
+                            {% if chara[0] %}
+                            <acronym title="{{ chara[0].msg }}" style="cursor: help; display: inline-block;">
+                                <img src="{{ chara[0].img }}" alt="" class="town__img" style="width: 24px; height: 32px;">
+                            </acronym>
+                            {% endif %}
+                        </td>
+                        <td style="width: 32px; height: 32px; background-image: url('{{ road_c }}'); background-size: cover; image-rendering: pixelated; padding: 0 !important;">
+                            <!-- 交差点用ダミースペース -->
+                        </td>
+                        <td colspan="2" style="height: 32px; background-image: url('{{ road_a }}'); background-size: contain; image-rendering: pixelated; text-align: left; vertical-align: middle; padding: 0 var(--space-s) !important;">
+                            {% if chara[1] %}
+                            <acronym title="{{ chara[1].msg }}" style="cursor: help; display: inline-block;">
+                                <img src="{{ chara[1].img }}" alt="" class="town__img" style="width: 24px; height: 32px;">
+                            </acronym>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- 3行目: 建物スロット (4, 5, 縦道路B, 6, 7) -->
+                    <tr>
+                        {% for i in range(4, 6) %}
+                        {% set p = places[i] %}
+                        <td style="width: 128px; height: 80px; text-align: center; vertical-align: bottom; padding: 4px !important;">
+                            {% if p.link and p.name %}
+                            <a href="{{ p.link }}" title="{{ p.name }}{% if p.owner %} (経営者: {{ p.owner }}){% endif %}" style="text-decoration: none; display: block;">
+                                <img src="{{ p.img }}" alt="" class="town__img" style="width: 128px; height: 80px; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                                <div style="font-size: 0.7rem; color: #ffffff; font-weight: bold; background-color: rgba(0,0,0,0.65); padding: 1px 4px; border-radius: 3px; margin-top: 2px; line-height: 1.2; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline: auto;">{{ p.name }}</div>
+                            </a>
+                            {% else %}
+                            <img src="{{ tree_img }}" alt="" class="town__img" style="width: 128px; height: 80px;">
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+
+                        <!-- 縦道路 B (中央の縦道 rb、上に歩行者) -->
+                        <td style="width: 32px; height: 80px; background-image: url('{{ road_b }}'); background-size: cover; image-rendering: pixelated; text-align: center; vertical-align: middle; padding: 0 !important;">
+                            {% if chara[2] %}
+                            <acronym title="{{ chara[2].msg }}" style="cursor: help; display: inline-block;">
+                                <img src="{{ chara[2].img }}" alt="" class="town__img" style="width: 24px; height: 32px;">
+                            </acronym>
+                            {% endif %}
+                        </td>
+
+                        {% for i in range(6, 8) %}
+                        {% set p = places[i] %}
+                        <td style="width: 128px; height: 80px; text-align: center; vertical-align: bottom; padding: 4px !important;">
+                            {% if p.link and p.name %}
+                            <a href="{{ p.link }}" title="{{ p.name }}{% if p.owner %} (経営者: {{ p.owner }}){% endif %}" style="text-decoration: none; display: block;">
+                                <img src="{{ p.img }}" alt="" class="town__img" style="width: 128px; height: 80px; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                                <div style="font-size: 0.7rem; color: #ffffff; font-weight: bold; background-color: rgba(0,0,0,0.65); padding: 1px 4px; border-radius: 3px; margin-top: 2px; line-height: 1.2; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline: auto;">{{ p.name }}</div>
+                            </a>
+                            {% else %}
+                            <img src="{{ tree_img }}" alt="" class="town__img" style="width: 128px; height: 80px;">
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+
+                    <!-- 4行目: 道路行 2 (横道路 A, 中央に交差点 rc) -->
+                    <tr>
+                        <td colspan="2" style="height: 32px; background-image: url('{{ road_a }}'); background-size: contain; image-rendering: pixelated; text-align: right; vertical-align: middle; padding: 0 var(--space-s) !important;">
+                            {% if chara[3] %}
+                            <acronym title="{{ chara[3].msg }}" style="cursor: help; display: inline-block;">
+                                <img src="{{ chara[3].img }}" alt="" class="town__img" style="width: 24px; height: 32px;">
+                            </acronym>
+                            {% endif %}
+                        </td>
+                        <td style="width: 32px; height: 32px; background-image: url('{{ road_c }}'); background-size: cover; image-rendering: pixelated; padding: 0 !important;">
+                            <!-- 交差点用ダミースペース -->
+                        </td>
+                        <td colspan="2" style="height: 32px; background-image: url('{{ road_a }}'); background-size: contain; image-rendering: pixelated; text-align: left; vertical-align: middle; padding: 0 var(--space-s) !important;">
+                            <!-- 右側歩行者はなし -->
+                        </td>
+                    </tr>
+
+                    <!-- 5行目: 建物スロット (8, 9, 縦道路B, 10, 11) -->
+                    <tr>
+                        {% for i in range(8, 10) %}
+                        {% set p = places[i] %}
+                        <td style="width: 128px; height: 80px; text-align: center; vertical-align: bottom; padding: 4px !important;">
+                            {% if p.link and p.name %}
+                            <a href="{{ p.link }}" title="{{ p.name }}{% if p.owner %} (経営者: {{ p.owner }}){% endif %}" style="text-decoration: none; display: block;">
+                                <img src="{{ p.img }}" alt="" class="town__img" style="width: 128px; height: 80px; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                                <div style="font-size: 0.7rem; color: #ffffff; font-weight: bold; background-color: rgba(0,0,0,0.65); padding: 1px 4px; border-radius: 3px; margin-top: 2px; line-height: 1.2; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline: auto;">{{ p.name }}</div>
+                            </a>
+                            {% else %}
+                            <img src="{{ tree_img }}" alt="" class="town__img" style="width: 128px; height: 80px;">
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+
+                        <!-- 縦道路 B (中央の縦道 rb) -->
+                        <td style="width: 32px; height: 80px; background-image: url('{{ road_b }}'); background-size: cover; image-rendering: pixelated; text-align: center; vertical-align: middle; padding: 0 !important;">
+                            <!-- 空きスペース -->
+                        </td>
+
+                        {% for i in range(10, 12) %}
+                        {% set p = places[i] %}
+                        <td style="width: 128px; height: 80px; text-align: center; vertical-align: bottom; padding: 4px !important;">
+                            {% if p.link and p.name %}
+                            <a href="{{ p.link }}" title="{{ p.name }}{% if p.owner %} (経営者: {{ p.owner }}){% endif %}" style="text-decoration: none; display: block;">
+                                <img src="{{ p.img }}" alt="" class="town__img" style="width: 128px; height: 80px; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                                <div style="font-size: 0.7rem; color: #ffffff; font-weight: bold; background-color: rgba(0,0,0,0.65); padding: 1px 4px; border-radius: 3px; margin-top: 2px; line-height: 1.2; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline: auto;">{{ p.name }}</div>
+                            </a>
+                            {% else %}
+                            <img src="{{ tree_img }}" alt="" class="town__img" style="width: 128px; height: 80px;">
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: var(--space-m);">
+            <a href="action.py?mode=my_page" class="btn btn--secondary">← 店長室へ戻る</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}入賞履歴 - 商人物語
+{% endblock %}
+
+{% block navigation %}
+<div>
+    <a href="index.py">トップへ戻る</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <a href="action.py?mode=log" class="tab-link">新聞速報</a>
+        <a href="action.py?mode=log&t=4" class="tab-link">全体順位</a>
+        <a href="action.py?mode=log&t=5" class="tab-link">爵位順位</a>
+        <a href="action.py?mode=log&t=3" class="tab-link active">入賞履歴</a>
+    </div>
+
+    <h2 class="card-title">入賞履歴 (部門別第一位)</h2>
+
+    <div>
+        <!-- 1. 最大優勝 -->
+        <div>
+            <div>
+                <span>最大優勝</span>
+            </div>
+            {% if awards.max_rank %}
+                <div>
+                    <img src="./image/kao/kao{{ awards.max_rank.icon or 1 }}.png" alt="店長">
+                    <div>
+                        <strong>{{ awards.max_rank.shopname }}</strong>
+                        <span>店長: {{ awards.max_rank.name }}</span>
+                        <span>優勝回数: <strong>{{ awards.max_rank.rankingcount }}</strong> 回</span>
+                    </div>
+                </div>
+                <div>
+                    &ldquo;{{ awards.max_rank.comment or "" }}&rdquo;
+                </div>
+            {% else %}
+                <div>データなし</div>
+            {% endif %}
+        </div>
+
+        <!-- 2. 納税トップ -->
+        <div>
+            <div>
+                <span>納税トップ</span>
+            </div>
+            {% if awards.max_tax %}
+                <div>
+                    <img src="./image/kao/kao{{ awards.max_tax.icon or 1 }}.png" alt="店長">
+                    <div>
+                        <strong>{{ awards.max_tax.shopname }}</strong>
+                        <span>店長: {{ awards.max_tax.name }}</span>
+                        <span>昨日納税額: <strong>{{ awards.max_tax.taxyesterday | int }}</strong> G</span>
+                    </div>
+                </div>
+                <div>
+                    &ldquo;{{ awards.max_tax.comment or "" }}&rdquo;
+                </div>
+            {% else %}
+                <div>データなし</div>
+            {% endif %}
+        </div>
+
+        <!-- 3. 長者 -->
+        <div>
+            <div>
+                <span>長者</span>
+            </div>
+            {% if awards.max_money %}
+                <div>
+                    <img src="./image/kao/kao{{ awards.max_money.icon or 1 }}.png" alt="店長">
+                    <div>
+                        <strong>{{ awards.max_money.shopname }}</strong>
+                        <span>店長: {{ awards.max_money.name }}</span>
+                        <span>所持金: <strong>{{ awards.max_money.money | int }}</strong> G</span>
+                    </div>
+                </div>
+                <div>
+                    &ldquo;{{ awards.max_money.comment or "" }}&rdquo;
+                </div>
+            {% else %}
+                <div>データなし</div>
+            {% endif %}
+        </div>
+
+        <!-- 4. 貧民 -->
+        <div>
+            <div>
+                <span>お財布ひえひえ</span>
+            </div>
+            {% if awards.min_money %}
+                <div>
+                    <img src="./image/kao/kao{{ awards.min_money.icon or 1 }}.png" alt="店長">
+                    <div>
+                        <strong>{{ awards.min_money.shopname }}</strong>
+                        <span>店長: {{ awards.min_money.name }}</span>
+                        <span>所持金: <strong>{{ awards.min_money.money | int }}</strong> G</span>
+                    </div>
+                </div>
+                <div>
+                    &ldquo;{{ awards.min_money.comment or "" }}&rdquo;
+                </div>
+            {% else %}
+                <div>データなし</div>
+            {% endif %}
+        </div>
+
+        <!-- 5. 仕入れ王 -->
+        <div>
+            <div>
+                <span>仕入れ王</span>
+            </div>
+            {% if awards.max_cost %}
+                <div>
+                    <img src="./image/kao/kao{{ awards.max_cost.icon or 1 }}.png" alt="店長">
+                    <div>
+                        <strong>{{ awards.max_cost.shopname }}</strong>
+                        <span>店長: {{ awards.max_cost.name }}</span>
+                        <span>昨日仕入高: <strong>{{ awards.max_cost.costyesterday | int }}</strong> G</span>
+                    </div>
+                </div>
+                <div>
+                    &ldquo;{{ awards.max_cost.comment or "" }}&rdquo;
+                </div>
+            {% else %}
+                <div>データなし</div>
+            {% endif %}
+        </div>
+
+        <!-- 6. ポイ捨て王 -->
+        <div>
+            <div>
+                <span>ゴミ箱利用数</span>
+            </div>
+            {% if awards.max_trush %}
+                <div>
+                    <img src="./image/kao/kao{{ awards.max_trush.icon or 1 }}.png" alt="店長">
+                    <div>
+                        <strong>{{ awards.max_trush.shopname }}</strong>
+                        <span>店長: {{ awards.max_trush.name }}</span>
+                        <span>ゴミ箱数: <strong>{{ awards.max_trush }}</strong> 件</span>
+                    </div>
+                </div>
+                <div>
+                    &ldquo;{{ awards.max_trush.comment or "" }}&rdquo;
+                </div>
+            {% else %}
+                <div>データなし</div>
+            {% endif %}
+        </div>
+
+        <!-- 7. 殿堂人気 -->
+        <div>
+            <div>
+                <span>殿堂人気</span>
+            </div>
+            {% if awards.popular %}
+                <div>
+                    <img src="./image/kao/kao{{ awards.popular.icon or 1 }}.png" alt="店長">
+                    <div>
+                        <strong>{{ awards.popular.shopname }}</strong>
+                        <span>店長: {{ awards.popular.name }}</span>
+                        <span>人気度: <strong>{{ awards.popular.rank }}</strong> 位</span>
+                    </div>
+                </div>
+                <div>
+                    &ldquo;{{ awards.popular.comment or "" }}&rdquo;
+                </div>
+            {% else %}
+                <div>データなし</div>
+            {% endif %}
+        </div>
+
+        <!-- 8. 閑古鳥 -->
+        <div>
+            <div>
+                <span>閑古鳥</span>
+            </div>
+            {% if awards.unpopular %}
+                <div>
+                    <img src="./image/kao/kao{{ awards.unpopular.icon or 1 }}.png" alt="店長">
+                    <div>
+                        <strong>{{ awards.unpopular.shopname }}</strong>
+                        <span>店長: {{ awards.unpopular.name }}</span>
+                        <span>不人気度: <strong>{{ awards.unpopular.rank }}</strong> 位</span>
+                    </div>
+                </div>
+                <div>
+                    &ldquo;{{ awards.unpopular.comment or "" }}&rdquo;
+                </div>
+            {% else %}
+                <div>データなし</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

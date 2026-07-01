@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=req">依頼一覧へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">依頼詳細の確認</h2>
+
+        <!-- 看板娘アドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaohelp.png" alt="受付係" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">依頼所受付</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                {% if mode != 0 %}
+                    この取引はもう達成されているぜ。またよろしく頼むな。
+                {% elif req_id == my_id %}
+                    この依頼はまだ達成されていないが、取り下げるかい？
+                {% else %}
+                    この依頼をいま達成するかい？
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 取引詳細ボックス -->
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <tbody>
+                    <tr>
+                        <th>依頼品 (持ってきてほしい物)</th>
+                        <td>
+                            {{ req_item_desc }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>報酬品 (お礼に渡す物)</th>
+                        <td>
+                            {{ res_item_desc }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>依頼者</th>
+                        <td>
+                            {{ req_username }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>状態</th>
+                        <td>
+                            {% if status_desc %}
+                                <span>{{ status_desc }}</span>
+                                {% if achiever_name %}
+                                    (達成者: <strong>{{ achiever_name }}</strong> 様)
+                                {% endif %}
+                            {% else %}
+                                <span>取引中</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>期限</th>
+                        <td>
+                            {{ time_left_desc }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+</div>
+
+
+            <!-- アクションフォーム -->
+            <div>
+                {% if mode == 0 %}
+                    {% if req_id != my_id %}
+                        <!-- 他人の依頼で未達成 -> 達成する -->
+                        <form action="action.py" method="POST">
+                            <input type="hidden" name="mode" value="req_action">
+                            <input type="hidden" name="action" value="plus">
+                            <input type="hidden" name="idx" value="{{ no }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="btn btn--primary" type="submit">🤝 依頼を達成する</button>
+                        </form>
+                    {% else %}
+                        <!-- 自分の依頼で未達成 -> 取り下げる -->
+                        <form action="action.py" method="POST">
+                            <input type="hidden" name="mode" value="req_action">
+                            <input type="hidden" name="action" value="end">
+                            <input type="hidden" name="idx" value="{{ no }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="btn btn--primary" type="submit" onclick="return confirm('本当にこの依頼を取り下げますか？預けている報酬品は戻ります。');">↩ 依頼を取り下げる</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    {% if req_id == my_id %}
+                        <!-- 自分の依頼で達成済み -> 引き取る -->
+                        <form action="action.py" method="POST">
+                            <input type="hidden" name="mode" value="req_action">
+                            <input type="hidden" name="action" value="thank">
+                            <input type="hidden" name="idx" value="{{ no }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="btn btn--primary" type="submit">📥 依頼品を受け取る (引き取る)</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

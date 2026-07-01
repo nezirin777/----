@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップページへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">新規スレッド作成</h2>
+        <p>新しく話題（スレッド）を投稿します。</p>
+
+        <!-- 案内人のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoguide.png" alt="案内人" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">案内人</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                どんな話題でも気軽に作成してくださいね。<br>
+                新規スレッドは掲示板の最上部（一覧の1ページ目）に追加されます。
+            </div>
+        </div>
+
+        <div>
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="bbs_action">
+                <input type="hidden" name="no" value="new">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                {% if username %}
+                    <!-- ログイン中の表示 -->
+                    <div>
+                        <label>投稿者名</label>
+                        <div>
+                            {{ username }}
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- ゲスト投稿用の入力 -->
+                    <div>
+                        <div>
+                            <label for="name">お名前</label>
+                            <input class="form-control" type="text" id="name" name="name" placeholder="登録した経営者名" required>
+                        </div>
+                        <div>
+                            <label for="password">パスワード</label>
+                            <input class="form-control" type="password" id="password" name="password" placeholder="登録時のパスワード" required>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <div>
+                        <label for="sub">タイトル</label>
+                        <input class="form-control" type="text" id="sub" name="sub" required placeholder="スレッドのタイトルを入力してください">
+                    </div>
+                    <div>
+                        <label for="smail">区分</label>
+                        <select class="form-control" id="smail" name="smail">
+                            {% for kind in kind_list %}
+                                <option value="{{ loop.index0 }}">{{ kind }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="message">メッセージ (改行は自動的に反映されます)</label>
+                    <textarea class="form-control" id="message" name="message" rows="8" required placeholder="投稿内容を入力してください"></textarea>
+                </div>
+
+                <div>
+                    <a href="action.py?mode=bbs&amp;page={{ page }}">キャンセル</a>
+                    <button class="btn btn--primary" type="submit">🚀 スレッドを作成する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

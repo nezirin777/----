@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">🌾 種の購入確認</h2>
+
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <tr><th>種</th><td><strong>{{ seed_name }}</strong></td></tr>
+                <tr><th>領主販売在庫</th><td>{{ lord_stock }} 個</td></tr>
+                <tr><th>販売価格</th><td><strong>{{ price | int }}円</strong></td></tr>
+            </table>
+</div>
+
+        </div>
+
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="manor_s">
+            <input type="hidden" name="buy" value="{{ seed_idx }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div>
+                <label for="count">購入個数 <small>(最大: {{ max_buyable }}個)</small></label>
+                <select class="form-control" name="count" id="count">
+                    {% for c in range(1, max_buyable + 1) %}
+                        <option value="{{ c }}">{{ c }} 個</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <button class="btn btn--primary" type="submit">購入する</button>
+                <a href="action.py?mode=manor">キャンセル</a>
+            </div>
+        </form>
+
+        <div>
+            <p>
+                ※同時に所有できる種（未成熟）は最大 20個 までです。
+            </p>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

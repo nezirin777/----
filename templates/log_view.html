@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}新聞速報 - 商人物語
+{% endblock %}
+
+{% block navigation %}
+<div>
+    <a href="index.py">トップへ戻る</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <a href="action.py?mode=log" class="tab-link active">新聞速報</a>
+        <a href="action.py?mode=log&t=4" class="tab-link">全体順位</a>
+        <a href="action.py?mode=log&t=5" class="tab-link">爵位順位</a>
+        <a href="action.py?mode=log&t=3" class="tab-link">入賞履歴</a>
+    </div>
+
+    <h2 class="card-title">新聞速報 (最新出来事)</h2>
+
+    <div>
+        <form action="action.py" method="GET">
+            <input type="hidden" name="mode" value="log">
+            <div>
+                <div>
+                    <label for="word">キーワード検索</label>
+                    <input class="form-control" type="text" id="word" name="word" value="{{ word }}" placeholder="キーワードを入力...">
+                </div>
+                <div>
+                    <label for="id">ユーザーID検索</label>
+                    <input class="form-control" type="text" id="id" name="id" value="{{ target_id }}" placeholder="IDを入力...">
+                </div>
+                <div>
+                    <button class="btn btn--primary" type="submit">検索</button>
+                    {% if word or target_id %}
+                        <a href="action.py?mode=log">リセット</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div>
+        <div>
+            <span>該当件数: <strong>{{ total_logs }}</strong> 件</span>
+            <span>ページ: {{ page }} / {{ total_pages }}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: var(--space-m);">
+            {% for log in logs %}
+                <div style="background-color: #f9fafb; border-left: 4px solid var(--color-primary); padding: var(--space-s) var(--space-m); border-radius: 0 var(--radius-s) var(--radius-s) 0; font-size: 0.92rem; display: flex; align-items: center; gap: var(--space-m); transition: all 0.2s;" onmouseover="this.style.backgroundColor='#f3f4f6';" onmouseout="this.style.backgroundColor='#f9fafb';">
+                    <span style="font-family: monospace; color: #6b7280; font-weight: bold; white-space: nowrap;">[{{ log.formatted_time }}]</span>
+                    <span style="color: var(--text-color); line-height: 1.4;">{{ log.msg | safe }}</span>
+                </div>
+            {% else %}
+                <div style="background-color: #f9fafb; padding: var(--space-m); border-radius: var(--radius-s); text-align: center; color: #6b7280;">現在、記録されているログはありません。</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if total_pages > 1 %}
+        <div>
+            {% if page > 1 %}
+                <a href="action.py?mode=log&word={{ word }}&id={{ target_id }}&page={{ page - 1 }}">&laquo; 前へ</a>
+            {% endif %}
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == page %}
+                    <span class="active">{{ p }}</span>
+                {% elif p <= 5 or p >= total_pages - 2 or (p >= page - 2 and p <= page + 2) %}
+                    <a href="action.py?mode=log&word={{ word }}&id={{ target_id }}&page={{ p }}">{{ p }}</a>
+                {% elif p == 6 or p == total_pages - 3 %}
+                    <span>...</span>
+                {% endif %}
+            {% endfor %}
+            {% if page < total_pages %}
+                <a href="action.py?mode=log&word={{ word }}&id={{ target_id }}&page={{ page + 1 }}">次へ &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

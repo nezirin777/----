@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップページへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">掲示板</h2>
+        <p>商人の皆様の雑談、質問、取引交渉や情報交換の場です。</p>
+
+        <!-- 案内人のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoguide.png" alt="案内人" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">案内人</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                掲示板へようこそ！新規スレッドの作成は右下の「新規スレッド作成」ボタンから行えます。<br>
+                マナーを守って楽しく交流しましょう。24時間以内の投稿には <span>NEW</span> マークがつきます。
+            </div>
+        </div>
+
+        <!-- アクションバー -->
+        <div>
+            <div>
+                全 {{ total_threads }} 件のスレッドがあります。
+            </div>
+            <a href="action.py?mode=bbs&amp;action=formview&amp;no=new">✍️ 新規スレッド作成</a>
+        </div>
+
+        <!-- スレッドテーブル -->
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>タイトル / スレッドツリー</th>
+                        <th>名前</th>
+                        <th>所属</th>
+                        <th>投稿日</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if posts %}
+                        {% for p in posts %}
+                            {% set is_new = (now - p.t) < (new_time * 3600) %}
+                            <tr style="border-bottom: 1px solid #313244; {% if p.reno == 0 %}background-color: rgba(255, 255, 255, 0.01);{% else %}background-color: transparent;{% endif %}">
+                                <td>
+                                    {{ p.no }}
+                                </td>
+                                <td>
+                                    <!-- インデント処理 -->
+                                    {% if p.lx > 0 %}
+                                        <span>
+                                            {% for i in range(p.lx) %}　　{% endfor %}└
+                                        </span>
+                                    {% endif %}
+
+                                    <!-- 区分バッジ -->
+                                    {% if p.sml > 0 %}
+                                        <span>
+                                            {{ kind_list[p.sml] }}
+                                        </span>
+                                    {% endif %}
+
+                                    <!-- リンク設定 -->
+                                    {% if p.reno == 0 %}
+                                        <a href="action.py?mode=bbs&amp;action=allread&amp;no={{ p.no }}&amp;page={{ page }}" title="一括表示">📜</a>
+                                    {% endif %}
+                                    <a href="action.py?mode=bbs&amp;action=msgview&amp;no={{ p.no }}&amp;oya={{ p.oya }}&amp;page={{ page }}" style="color: {% if p.reno == 0 %}var(--color-primary){% else %}#cdd6f4{% endif %}; font-weight: {% if p.reno == 0 %}bold{% else %}normal{% endif %};">
+                                        {{ p.sub }}
+                                    </a>
+
+                                    {% if is_new %}
+                                        <span>NEW</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ p.name }}
+                                </td>
+                                <td>
+                                    {{ p.town or '-' }}
+                                </td>
+                                <td>
+                                    {{ p.t|datetime_format if p.t is defined else '-' }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5">
+                                投稿されたメッセージはありません。
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+
+        <!-- ページネーション -->
+        {% if total_threads > p_tree %}
+            <div>
+                {% if page > 0 %}
+                    <a href="action.py?mode=bbs&amp;page={{ page - p_tree }}">◀ 前のページ</a>
+                {% endif %}
+                {% if page + p_tree < total_threads %}
+                    <a href="action.py?mode=bbs&amp;page={{ page + p_tree }}">次のページ ▶</a>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div>
+            {% if username %}
+                <a href="action.py?mode=my_page">店長室へ戻る</a>
+            {% else %}
+                <a href="index.py">トップページへ戻る</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

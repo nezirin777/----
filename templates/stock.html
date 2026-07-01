@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <div>
+            <h2 class="card-title">倉庫 (所持アイテム一覧)</h2>
+            <div>手元資金: <strong>{{ "{:,}".format(money) }} 円</strong></div>
+        </div>
+        
+        <!-- お手伝いのアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaohelp.png" alt="お手伝い" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">お手伝い</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                店長、こちらは倉庫です！仕入れた商品や作成したアイテムが保管されています。<br>
+                陳列棚に並べて販売するか、ご自身で使用する（アイテム使用画面）ことができますよ。
+            </div>
+        </div>
+
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>アイコン</th>
+                        <th>アイテム名</th>
+                        <th>分類</th>
+                        <th>説明</th>
+                        <th>標準価格</th>
+                        <th>所持数</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in stock_list %}
+                    <tr>
+                        <td>
+                            <img src="{{ item.icon_url }}" alt="{{ item.name }}" onerror="this.src='./image/item-no-1.png'">
+                        </td>
+                        <td>
+                            <a href="action.py?mode=item_detail&item_id={{ item.id }}">
+                                {{ item.name }}
+                            </a>
+                        </td>
+                        <td><span>{{ item.type }}</span></td>
+                        <td>{{ item.info }}</td>
+                        <td>{{ "{:,}".format(item.price) }} 円</td>
+                        <td>{{ item.count }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">倉庫は空っぽです。市場や問屋から仕入れを行ってください。</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

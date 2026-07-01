@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <div>⚔️</div>
+        <h2 class="card-title">手続完了</h2>
+        
+        <div>
+            {{ ret_msg }}
+        </div>
+
+        <div>
+            <a href="action.py?mode=army">傭兵所へ戻る</a>
+            <a href="action.py?mode=my_page">店長室へ戻る</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

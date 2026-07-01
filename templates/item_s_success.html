@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav style="display: flex; align-items: center; gap: 12px; font-size: 0.9rem;">
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=stock" class="btn btn--sm btn--secondary" style="padding: 2px 8px; font-size: 0.75rem; line-height: 1.2; height: auto;">倉庫へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="success-panel" style="max-width: 600px; margin: 40px auto; padding: 32px 24px; background: #ffffff; border: 3px solid #202020; box-shadow: 6px 6px 0px #202020; border-radius: 8px; text-align: center; font-family: 'MS UI Gothic', sans-serif; box-sizing: border-box;">
+    <!-- アイコン -->
+    <div style="font-size: 3rem; margin-bottom: 16px; line-height: 1; filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.15));">✨</div>
+
+    <!-- タイトル -->
+    <h2 style="font-size: 1.5rem; font-weight: bold; color: #202020; margin: 0 0 20px 0; border-bottom: 2px solid #202020; padding-bottom: 8px;">{{ title }}</h2>
+
+    <!-- メッセージ記述部 -->
+    <p style="font-size: 1.05rem; font-weight: bold; color: #10b981; margin: 0 0 20px 0;">{{ message }}</p>
+
+    <!-- 消費したリソース / 費用などの表形式まとめ -->
+    <div class="table-wrapper" style="margin-bottom: 24px;">
+        <table class="data-table" style="width: 100%; border-spacing: 0; border-collapse: collapse; font-size: 0.9rem;">
+            <tbody>
+                {% if req_money_total %}
+                <tr>
+                    <th style="text-align: left; padding: 8px; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb; width: 40%;">消費資金</th>
+                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left;"><strong style="color: #dc2626;">-{{ "{:,}".format(req_money_total) }}</strong> 円</td>
+                </tr>
+                {% endif %}
+                
+                {% if req_time_total_str != "なし" %}
+                <tr>
+                    <th style="text-align: left; padding: 8px; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb;">消費経営時間</th>
+                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left;"><strong style="color: #2563eb;">-{{ req_time_total_str }}</strong></td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 消費した材料 / 獲得結果などのブロック -->
+    <div style="text-align: left; background-color: #f9fafb; border: 1px dashed #d1d5db; padding: 16px; border-radius: 6px; margin-bottom: 24px; font-size: 0.9rem;">
+        <!-- 消費した材料 -->
+        {% if consumed_log %}
+        <div style="margin-bottom: 12px;">
+            <h4 style="margin: 0 0 6px 0; color: #dc2626; font-size: 0.95rem; border-left: 3px solid #dc2626; padding-left: 6px;">📉 消費した材料</h4>
+            <ul style="margin: 0; padding-left: 20px; line-height: 1.5; color: #4b5563;">
+                {% for log in consumed_log %}
+                <li>{{ log }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- 獲得・変化結果 -->
+        {% if results_log %}
+        <div>
+            <h4 style="margin: 0 0 6px 0; color: #10b981; font-size: 0.95rem; border-left: 3px solid #10b981; padding-left: 6px;">📈 獲得・スキル変化</h4>
+            <ul style="margin: 0; padding-left: 20px; line-height: 1.5; color: #4b5563;">
+                {% for log in results_log %}
+                <li>{{ log }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- アクションリンクボタン -->
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="action.py?mode=stock" class="btn btn--primary" style="padding: 8px 20px; text-decoration: none; font-weight: bold; color: white;">📦 倉庫へ戻る</a>
+        <a href="action.py?mode=my_page" class="btn btn--secondary" style="padding: 8px 20px; text-decoration: none; font-weight: bold; color: #4b5563;">🏠 店長室へ戻る</a>
+    </div>
+</div>
+{% endblock %}

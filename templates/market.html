@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <div>
+            <h2 class="card-title">市場 (仕入れ)</h2>
+            <div>手元資金: <strong>{{ "{:,}".format(money) }} 円</strong></div>
+        </div>
+        
+        <p>問屋や市場から商品を仕入れます。仕入れた商品は倉庫に保管され、自分のお店に陳列して販売できます。</p>
+
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>アイコン</th>
+                        <th>商品名</th>
+                        <th>説明</th>
+                        <th>仕入れ価格</th>
+                        <th>標準売価</th>
+                        <th>市場在庫</th>
+                        <th>自店所持数</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in market_list %}
+                    <tr>
+                        <td>
+                            <img src="./image/item-no-{{ item.item_id }}.png" alt="{{ item.name }}" onerror="this.src='./image/item-no-1.png'">
+                        </td>
+                        <td>
+                            <a href="action.py?mode=buy&buy=0!{{ loop.index0 }}!{{ item.item_id }}">
+                                {{ item.name }}
+                            </a>
+                        </td>
+                        <td>{{ item.info }}</td>
+                        <td>{{ "{:,}".format(item.price) }} 円</td>
+                        <td>{{ "{:,}".format(item.base_price) }} 円</td>
+                        <td>{{ item.stock }} {{ item.scale }}</td>
+                        <td>
+                            {% if item.my_count > 0 %}
+                                {{ item.my_count }} {{ item.scale }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">市場に商品がありません。</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

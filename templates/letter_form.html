@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=letter">郵便箱へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">手紙を書く</h2>
+        <p>他の経営者様宛てに手紙を送信します。</p>
+
+        <!-- お手伝いのアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaohelp.png" alt="お手伝い" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">お手伝い</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                手紙を送りたい店舗（経営者様）を選択し、内容を入力してください。<br>
+                誹謗中傷や失礼な書き込みはマナー違反ですよ。お互い気持ちよく取引しましょう。
+            </div>
+        </div>
+
+        <!-- 送信フォーム -->
+        <div>
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="letter_action">
+                <input type="hidden" name="action" value="send">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                {% if recipients %}
+                    <div>
+                        <label for="to_id">宛先店舗（経営者様）</label>
+                        <select class="form-control" id="to_id" name="to_id" required>
+                            <option value="">--- 送信先を選択してください ---</option>
+                            {% for r in recipients %}
+                                <option value="{{ r.id }}" {% if reply_to_id == r.id %}selected{% endif %}>
+                                    {{ r.shopname }} (店長: {{ r.name }} 様)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="title">タイトル (40文字以内、空欄時は「無題」になります)</label>
+                        <input class="form-control" type="text" id="title" name="title" value="{{ default_title }}" placeholder="手紙のタイトルを入力">
+                    </div>
+
+                    <div>
+                        <label for="msg">メッセージ本文 (400文字以内)</label>
+                        <textarea class="form-control" id="msg" name="msg" rows="6" required placeholder="用件を入力してください"></textarea>
+                    </div>
+
+                    <div>
+                        <a href="action.py?mode=letter">キャンセル</a>
+                        <button class="btn btn--primary" type="submit">🚀 手紙を送信する</button>
+                    </div>
+                {% else %}
+                    <div>
+                        自分以外の経営者（店舗）がまだ存在しないため、手紙を送信できません。
+                    </div>
+                    <div>
+                        <a href="action.py?mode=letter">郵便箱へ戻る</a>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

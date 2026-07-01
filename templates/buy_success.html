@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav style="display: flex; align-items: center; gap: 12px; font-size: 0.9rem;">
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page" class="btn btn--sm btn--secondary" style="padding: 2px 8px; font-size: 0.75rem; line-height: 1.2; height: auto;">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="success-panel" style="max-width: 600px; margin: 40px auto; padding: 32px 24px; background: #ffffff; border: 3px solid #202020; box-shadow: 6px 6px 0px #202020; border-radius: 8px; text-align: center; font-family: 'MS UI Gothic', sans-serif; box-sizing: border-box;">
+    <!-- 成功・完了アイコン -->
+    <div style="font-size: 3rem; margin-bottom: 16px; line-height: 1; filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.15));">📦</div>
+
+    <!-- タイトル -->
+    <h2 style="font-size: 1.5rem; font-weight: bold; color: #202020; margin: 0 0 20px 0; border-bottom: 2px solid #202020; padding-bottom: 8px;">仕入れ完了</h2>
+
+    <!-- メッセージ記述部 -->
+    <p style="font-size: 1rem; font-weight: bold; color: #10b981; margin: 0 0 20px 0;">無事に商品の仕入れが完了しました！</p>
+
+    <!-- 仕入れ詳細情報 -->
+    <div class="table-wrapper" style="margin-bottom: 24px;">
+        <table class="data-table" style="width: 100%; border-spacing: 0; border-collapse: collapse; font-size: 0.9rem;">
+            <tbody>
+                <tr>
+                    <th style="text-align: left; padding: 8px; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb; width: 40%;">仕入れた商品</th>
+                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left;"><strong>{{ item_name }}</strong></td>
+                </tr>
+                <tr>
+                    <th style="text-align: left; padding: 8px; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb;">仕入れ数量</th>
+                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left;"><strong>{{ qty }}</strong> {{ scale }}</td>
+                </tr>
+                <tr>
+                    <th style="text-align: left; padding: 8px; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb;">支払総額</th>
+                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left;"><strong style="color: #d97706;">{{ "{:,}".format(price_total) }}</strong> 円</td>
+                </tr>
+                <tr>
+                    <th style="text-align: left; padding: 8px; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb;">消費した経営時間</th>
+                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left;"><strong>{{ usetime_str }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- アクションリンクボタン -->
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="action.py?mode=stock" class="btn btn--primary" style="padding: 8px 20px; text-decoration: none; font-weight: bold; color: white;">📦 倉庫を確認する</a>
+        <a href="action.py?mode=my_page" class="btn btn--secondary" style="padding: 8px 20px; text-decoration: none; font-weight: bold; color: #4b5563;">🏠 店長室へ戻る</a>
+    </div>
+</div>
+{% endblock %}

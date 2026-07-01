@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">郵便箱</h2>
+        <p>他の店長様との間で、手紙のやり取りを行えます。</p>
+
+        <!-- お手伝いのアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaohelp.png" alt="お手伝い" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">お手伝い</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                郵便窓口へようこそ！新しく手紙を送る場合は、右下の「手紙を書く」ボタンから宛先を指定して送信できます。<br>
+                {% if unread_count > 0 %}
+                    現在、<strong>未読の手紙が {{ unread_count }} 通</strong> 届いています。さっそく読んでみましょう！
+                {% else %}
+                    現在、新着（未読）の手紙はありません。
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- タブナビゲーション -->
+        <div class="layout-cluster layout-cluster--between items-center u-mb-m">
+            <div class="layout-cluster">
+                <button id="btn-tab-inbox" class="tab-link{% if tab == 'inbox' %} active{% endif %}" onclick="switchTab('inbox')">📥 受信箱 ({{ inbox|length }})</button>
+                <button id="btn-tab-outbox" class="tab-link{% if tab == 'outbox' %} active{% endif %}" onclick="switchTab('outbox')">📤 送信箱 ({{ outbox|length }})</button>
+            </div>
+            <div>
+                <a href="action.py?mode=letter&amp;form=make" class="btn btn--primary">✉️ 手紙を書く</a>
+            </div>
+        </div>
+
+        <!-- 受信箱コンテンツ -->
+        <div id="tab-inbox" class="tab-content" style="display: {% if tab == 'inbox' %}block{% else %}none{% endif %};">
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="letter_action">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                {% if inbox %}
+                    <div>
+                        {% for l in inbox %}
+                            <div>
+                                <div>
+                                    <div>
+                                        <input type="checkbox" name="del_{{ l.no }}" value="1">
+                                        <span style="background-color: {% if not l.is_read %}#f38ba8{% else %}#313244{% endif %}; color: #cdd6f4; font-size: 11px; padding: 2px 6px; border-radius: var(--radius-s);">
+                                            {% if not l.is_read %}未読{% else %}既読{% endif %}
+                                        </span>
+                                        <strong>{{ l.title }}</strong>
+                                    </div>
+                                    <span>{{ l.time|datetime_format }}</span>
+                                </div>
+                                <div>
+                                    差出人: <strong>{{ l.from_name }}</strong> 店長 ({{ l.from_shop or '無名店舗' }})
+                                </div>
+                                <div>{{ l.msg }}</div>
+                                <div>
+                                    <a href="action.py?mode=letter&amp;form=make&amp;reply_to={{ l.from_id }}&amp;title=Re: {{ l.title }}">↩ 返信する</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div>
+                        <button class="btn btn--primary" type="submit" onclick="return confirm('選択した受信手紙を削除しますか？');">🗑️ 選択した手紙を削除</button>
+                    </div>
+                {% else %}
+                    <div>
+                        受信した手紙はありません。
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- 送信箱コンテンツ -->
+        <div id="tab-outbox" class="tab-content" style="display: {% if tab == 'outbox' %}block{% else %}none{% endif %};">
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="letter_action">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                {% if outbox %}
+                    <div>
+                        {% for l in outbox %}
+                            <div>
+                                <div>
+                                    <div>
+                                        <input type="checkbox" name="del_{{ l.no }}" value="1">
+                                        <strong>{{ l.title }}</strong>
+                                    </div>
+                                    <span>{{ l.time|datetime_format }}</span>
+                                </div>
+                                <div>
+                                    宛先: <strong>{{ l.to_name }}</strong> 店長 ({{ l.to_shop or '無名店舗' }})
+                                </div>
+                                <div>{{ l.msg }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div>
+                        <button class="btn btn--primary" type="submit" onclick="return confirm('選択した送信履歴を削除しますか？');">🗑️ 選択した履歴を削除</button>
+                    </div>
+                {% else %}
+                    <div>
+                        送信した手紙（履歴）はありません。
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+
+        <div>
+            <a href="action.py?mode=my_page">店長室へ戻る</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(function(el) {
+        el.style.display = 'none';
+    });
+    document.getElementById('tab-' + tabId).style.display = 'block';
+
+    document.querySelectorAll('.tab-link').forEach(function(el) {
+        el.style.borderBottomColor = 'transparent';
+        el.style.color = '#a6adc8';
+    });
+    
+    var activeTab = document.getElementById('btn-tab-' + tabId);
+    activeTab.style.borderBottomColor = 'var(--color-primary)';
+    activeTab.style.color = 'var(--color-primary)';
+    
+    // クエリパラメータを動的に書き換える（リロード時対策）
+    var url = new URL(window.location.href);
+    url.searchParams.set('tab', tabId);
+    window.history.replaceState({}, '', url.href);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">
+            {% if mode == 1 %}
+                📦 教会 > 共用倉庫
+            {% else %}
+                🏠 夫婦のマイホーム（新居場所: {{ place }}）
+            {% endif %}
+        </h2>
+        <p>パートナー：{{ partner_shop }} （{{ partner_name }}）</p>
+
+        <!-- 1. 新居の建築フォーム (mode == 1 でかつ所有者の場合) -->
+        {% if mode == 1 and is_owner %}
+            <div>
+                <h3 class="card-title">🏡 新居の建築手続き</h3>
+                <p>
+                    新居（住宅）を建てると、保管できる倉庫スロットが 3枠 になり、増築も可能になります。<br>
+                    <strong>費用：共有資金から 1500万円</strong> （現在の共有資金: {{ money | int }}円）
+                </p>
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="con">
+                    <input type="hidden" name="idx" value="{{ bride_no }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    
+                    <div>
+                        <label for="place">建築場所:</label>
+                        <select class="form-control" name="place" id="place">
+                            {% for p in places %}
+                                <option value="{{ p }}">{{ p }}番地</option>
+                            {% else %}
+                                <option value="" disabled>空き地がありません</option>
+                            {% endfor %}
+                        </select>
+                        {% if money >= 15000000 and places %}
+                            <button class="btn btn--primary" type="submit">住宅を建築する</button>
+                        {% else %}
+                            <button class="btn btn--secondary" type="button" disabled>建築できません</button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+
+        <!-- 2. 保管品の一覧 -->
+        <h3 class="card-title">● 倉庫の保管品状況</h3>
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>備品名</th>
+                        <th>保管数 / 最大容量</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>💰 共有資金</strong></td>
+                        <td>{{ money | int }}円 <small>/ 最大 {{ max_money | int }}円</small></td>
+                    </tr>
+                    {% for item in stock_list %}
+                        <tr>
+                            <td>
+                                {% if item.item_id > 0 %}
+                                    📦 {{ item.name }}
+                                {% else %}
+                                    <span>（空きスロット）</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.item_id > 0 %}
+                                    {{ item.qty }} {{ item.scale }} <small>/ 最大 {{ item.limit }} {{ item.scale }}</small>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+
+        {% if is_owner %}
+            <hr>
+
+            <!-- 3. 保管フォーム (手元 ➔ 倉庫) -->
+            <h3 class="card-title">📥 倉庫に保管する</h3>
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="plus">
+                <input type="hidden" name="idx" value="{{ bride_no }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div>
+                    <select class="form-control" name="it">
+                        <option value="-1">💰 手元資金（所持金: {{ user_money | int }}円）</option>
+                        {% for item in my_item_list %}
+                            <option value="{{ item.item_id }}">{{ item.name }} （所持数: {{ item.qty }}{{ item.scale }}）</option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="num_plus">数量:</label>
+                    <input class="form-control" type="text" id="num_plus" name="num" placeholder="未入力で最大">
+
+                    <button class="btn btn--primary" type="submit">保管する</button>
+                </div>
+            </form>
+
+            <!-- 4. 取出フォーム (倉庫 ➔ 手元) -->
+            <h3 class="card-title">📤 倉庫から取り出す</h3>
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="minus">
+                <input type="hidden" name="idx" value="{{ bride_no }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div>
+                    <select class="form-control" name="it">
+                        <option value="-1">💰 共有資金（保管金: {{ money | int }}円）</option>
+                        {% for item in stock_list %}
+                            {% if item.item_id > 0 %}
+                                <option value="{{ item.index }}">{{ item.name }} （保管数: {{ item.qty }}{{ item.scale }}）</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+
+                    <label for="num_minus">数量:</label>
+                    <input class="form-control" type="text" id="num_minus" name="num" placeholder="未入力で最大">
+
+                    <button class="btn btn--primary" type="submit">取り出す</button>
+                </div>
+            </form>
+
+            <!-- 5. 増築フォーム -->
+            {% if mode >= 3 and mode < 7 %}
+                <hr>
+                <div>
+                    <h3 class="card-title">🔨 住宅の増築</h3>
+                    <p>
+                        住宅を増築すると、倉庫の最大スロット数を 2枠 拡張できます。（最大 7枠 まで）<br>
+                        <strong>費用：共有資金から {{ (mode * 1000) | int }}万円</strong> （現在の共有資金: {{ money | int }}円）
+                    </p>
+                    <form action="action.py" method="POST">
+                        <input type="hidden" name="mode" value="more">
+                        <input type="hidden" name="idx" value="{{ bride_no }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                        {% if money >= mode * 10000000 %}
+                            <button class="btn btn--primary" type="submit">増築する</button>
+                        {% else %}
+                            <button class="btn btn--secondary" type="button" disabled>共有資金が不足しています</button>
+                        {% endif %}
+                    </form>
+                </div>
+            {% endif %}
+
+            <!-- 6. 離婚フォーム -->
+            <hr>
+            <div>
+                <h3 class="card-title">💔 離婚手続き</h3>
+                <p>
+                    本当に離婚するのですね？<br>
+                    <strong>【警告】離婚すると、住宅および共有されていたすべての資金・アイテムは完全に破棄され、復旧できません。</strong>
+                </p>
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="divorce">
+                    <input type="hidden" name="idx" value="{{ bride_no }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <button class="btn btn--primary" type="submit">離婚を確定する (全破棄)</button>
+                </form>
+            </div>
+        {% endif %}
+
+        <div>
+            <a href="action.py?mode=bride">教会に戻る</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

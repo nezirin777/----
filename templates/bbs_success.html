@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップページへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">{{ title }}</h2>
+
+        <div>
+            ✉️
+        </div>
+
+        <div>
+            <p>{{ message }}</p>
+            <p>※掲示板のスレッドツリーに書き込みが反映されました。</p>
+        </div>
+
+        <div>
+            <a href="action.py?mode=bbs">掲示板一覧へ戻る</a>
+            {% if username %}
+                <a href="action.py?mode=my_page">店長室へ戻る</a>
+            {% else %}
+                <a href="index.py">トップページへ戻る</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">🌾 荘園管理室</h2>
+
+        <!-- 大臣のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaominister.png" alt="大臣" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">大臣</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                財政状態に気をつけて運営しないといけませんぞ。<br>
+                ・販売在庫は、一度につき1000個まで。<br>
+                ・種の販売価格は、1,000円 〜 10,000円。<br>
+                ・収穫物の買取価格は、5,000円 〜 40,000円。<br>
+                ・販売価格を買取価格より高くすると、誰も使いたがりませんのでご注意を。
+            </div>
+        </div>
+
+        <h3 class="card-title">●現在の財政状態</h3>
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <tr>
+                    <th>街資金</th><td><strong>{{ state_money | int }}円</strong></td>
+                    <th>税収見込み</th><td>{{ tax_estimate | int }}円</td>
+                </tr>
+                <tr>
+                    <th>前期税収</th><td>{{ state_in | int }}円</td>
+                    <th>前期歳出</th><td>{{ state_out | int }}円</td>
+                </tr>
+            </table>
+</div>
+
+        </div>
+
+        <!-- 設定更新フォーム -->
+        <h3 class="card-title">●荘園設定</h3>
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="manor_f">
+            <input type="hidden" name="mode" value="inside">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div>
+<div class="table-wrapper">
+<table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>種</th>
+                            <th>販売在庫</th>
+                            <th>販売価格</th>
+                            <th>収穫物</th>
+                            <th>買取価格</th>
+                            <th>買取った数</th>
+                            <th>産物生成条件</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in manor_list %}
+                            <tr>
+                                <td>{{ m.seed_name }}</td>
+                                <td><input class="form-control" type="number" name="count{{ m.index }}" min="0" max="1000" value="{{ m.count }}"> 個</td>
+                                <td><input class="form-control" type="number" name="price{{ m.index }}" min="1000" max="10000" value="{{ m.price }}"> 円</td>
+                                <td>{{ m.ripe_name }}</td>
+                                <td><input class="form-control" type="number" name="cost{{ m.index }}" min="5000" max="40000" value="{{ m.cost }}"> 円</td>
+                                <td>{{ m.stock }} 個</td>
+                                <td><small>買取数 {{ m.req_count }}個で {{ m.item_name }} 生成</small></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+
+            </div>
+            <button class="btn btn--primary" type="submit">以上の内容で決定</button>
+        </form>
+
+        <!-- 産物生成フォーム -->
+        <h3 class="card-title">●産物生成</h3>
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="manor_f">
+            <input type="hidden" name="mode" value="outside">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div>
+                <p>買い取った収穫物を消費し、アイテムを生成して領主の倉庫に追加します。</p>
+                <button class="btn btn--primary" type="submit">産物を生成する</button>
+            </div>
+        </form>
+
+        <div>
+            <a href="action.py?mode=manor">荘園トップへ戻る</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

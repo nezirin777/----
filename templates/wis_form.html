@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">ささやき (wis)</h2>
+        <p>他の店舗の経営者に直接ささやきを送信します。</p>
+
+        <!-- お手伝いのアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaohelp.png" alt="お手伝い" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">お手伝い</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                相手に直接話しかけることができますよ。くれぐれも失礼のないようにしてくださいね。<br>
+                <strong>※ご注意：</strong>相手がメッセージを受信する前に別のささやきが送られると、最初のささやきは上書きされて消えてしまいます。
+            </div>
+        </div>
+
+        <!-- 送信フォーム -->
+        <div>
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="wis_action">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                {% if other_shops %}
+                    <div>
+                        <label for="to">ささやき相手</label>
+                        <select class="form-control" id="to" name="to" required>
+                            <option value="-1">－－相手選択－－</option>
+                            {% for shop in other_shops %}
+                                <option value="{{ shop.id }}">{{ shop.shopname }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="msg">ささやき内容 (72文字以内)</label>
+                        <input class="form-control" type="text" id="msg" name="msg" required placeholder="ささやきの内容を入力してください" max-length="72">
+                    </div>
+
+                    <div>
+                        <a href="action.py?mode=my_page">キャンセル</a>
+                        <button class="btn btn--primary" type="submit">💬 ささやきを送信</button>
+                    </div>
+                {% else %}
+                    <div>
+                        自分以外の経営者（店舗）がまだ存在しないため、ささやきを送信できません。
+                    </div>
+                    <div>
+                        <a href="action.py?mode=my_page">店長室へ戻る</a>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

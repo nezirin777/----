@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 20px auto; padding: 24px; border: 3px solid #202020; box-shadow: 6px 6px 0px #202020; border-radius: 8px; font-family: 'MS UI Gothic', sans-serif;">
+    <h2 style="font-size: 1.4rem; font-weight: bold; color: #202020; margin: 0 0 16px 0; border-bottom: 2px solid #202020; padding-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+        ✈️ 移転・他都市への引越し
+    </h2>
+    <p style="font-size: 0.95rem; margin-bottom: 20px; color: #4b5563;">
+        現在の所属都市: <strong style="color: #2563eb; background-color: #eff6ff; padding: 2px 8px; border-radius: 4px; border: 1px solid #bfdbfe;">{{ curr_town_name }}</strong>
+    </p>
+
+    {% if towns %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px;">
+            {% for town in towns %}
+                <div style="background: #ffffff; border: 2px solid #202020; box-shadow: 4px 4px 0px #202020; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #202020; padding-bottom: 6px; margin-bottom: 10px;">
+                            <h3 style="margin: 0; font-size: 1.1rem; color: #202020;">🏡 {{ town.name }}</h3>
+                            <span style="font-size: 0.8rem; background-color: #f3f4f6; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 4px; font-weight: bold;">
+                                距離: {{ town.dist }}m
+                            </span>
+                        </div>
+                        <p style="margin: 0 0 16px 0; font-size: 0.88rem; color: #4b5563; line-height: 1.4;">{{ town.comment }}</p>
+                    </div>
+                    
+                    <div style="text-align: right;">
+                        <a href="action.py?mode=move_f&towncode={{ town.code }}&s={{ csrf_token }}" class="btn btn--primary" style="display: inline-block; padding: 6px 16px; font-size: 0.85rem; font-weight: bold; text-decoration: none; color: white;">
+                            💼 移転手続へ
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background-color: #f9fafb; border: 1px dashed #d1d5db; padding: 20px; border-radius: 6px; text-align: center; color: #6b7280; margin-bottom: 24px;">
+            <p style="margin: 0;">移転可能な街が見つかりません</p>
+        </div>
+    {% endif %}
+
+    <div style="border-top: 1px dashed #d1d5db; padding-top: 16px; text-align: center;">
+        <a href="action.py?mode=my_page" class="btn btn--secondary" style="padding: 8px 24px; font-weight: bold; text-decoration: none; color: #4b5563;">
+            🏠 店長室へ戻る
+        </a>
+    </div>
+</div>
+{% endblock %}

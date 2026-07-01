@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-m);">
+    <a href="action.py?mode=slime&amp;action=info" class="tab-link {% if action == 'info' or not action %}active{% endif %}">📰 ドラゴンスポ</a>
+    <a href="action.py?mode=slime&amp;action=rd" class="tab-link {% if action == 'rd' and rcode != 1 %}active{% endif %}">🐲 登竜レース</a>
+    <a href="action.py?mode=slime&amp;action=rd&amp;code=1" class="tab-link {% if action == 'rd' and rcode == 1 %}active{% endif %}">🏆 重賞レース</a>
+    {% if username %}
+        <a href="action.py?mode=slime&amp;action=ranch" class="tab-link {% if action == 'ranch' %}active{% endif %}">🏡 牧場</a>
+        <a href="action.py?mode=slime&amp;action=stable" class="tab-link {% if action == 'stable' %}active{% endif %}">🐴 厩舎</a>
+        <a href="action.py?mode=slime&amp;action=jock" class="tab-link {% if action == 'jock' %}active{% endif %}">🏇 騎手</a>
+    {% endif %}
+</div>
+<div class="card">
+<div>
+    <div>
+        <!-- 牧場のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoslime1.png" alt="ドラゴン飼育員" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">飼育員</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                {% if not my_rc %}
+                    フォッフォッフォ、お主、自分の牧場を持っておらんようじゃな。<br>
+                    牧場を設立すれば、ドラゴンを購入して育てたり、引退後に交配してより強い子孫を残すことができるぞい。（費用: 500,000G）
+                {% else %}
+                    こちらは <b>{{ my_rc.name }}</b> でございます。<br>
+                    競争竜（ドラゴン）の新規購入、引退手続き、あるいは引退竜同士の交配を行って、さらに強い最強のドラゴンを誕生させましょう！
+                {% endif %}
+            </div>
+        </div>
+
+        {% if not my_rc %}
+            <!-- 1. 牧場未設立時の表示 -->
+            <div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="card-title">🏡 新しい牧場を設立する</h3>
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="slime_action">
+                    <input type="hidden" name="action" value="ranch_new">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div>
+                        <label><strong>牧場名:</strong></label>
+                        <input class="form-control" type="text" name="name" placeholder="例: トキオ牧場" required>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit" onclick="return confirm('牧場を設立します。よろしいですか？（費用: 1,000,000G）');">🏡 牧場を設立する (費用 {{ "{:,}".format(rc_est_cost) }}G)</button>
+                </form>
+            </div>
+        {% else %}
+            <!-- 2. 牧場情報 -->
+            <div>
+                <div>
+                    <span>牧場主: {{ username }} 様</span>
+                    <strong>{{ my_rc.name }}</strong>
+                </div>
+                <div>
+                    <div>
+                        <span>総獲得賞金</span>
+                        <strong>{{ my_rc.prize }}万G</strong>
+                    </div>
+                    <div>
+                        <span>成績 (G1-G2-G3-OP)</span>
+                        <strong>{{ my_rc.g1win }}-{{ my_rc.g2win }}-{{ my_rc.g3win }}-{{ my_rc.sdwin }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 所有競争ドラゴン一覧 -->
+            <div>
+                <h3 class="card-title">🐉 所有競争竜 (現在数: {{ my_dragons|length }}/{{ max_my_dragon }})</h3>
+                
+                <div>
+<div class="table-wrapper">
+<table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>性別</th>
+                                <th>SP</th>
+                                <th>勝負</th>
+                                <th>瞬発</th>
+                                <th>パワ</th>
+                                <th>体調</th>
+                                <th>体重</th>
+                                <th>賞金</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if my_dragons %}
+                                {% for d in my_dragons %}
+                                    <tr>
+                                        <td>
+                                            <a href="action.py?mode=slime&amp;action=detail&amp;dr={{ d.no }}">
+                                                <img src="./image/dragon{{ d.fm + 1 }}{{ d.color + 1 }}.png" alt="{{ d.name }}">
+                                                {{ d.name }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            {% if d.fm == 0 %}牡{% else %}牝{% endif %}
+                                        </td>
+                                        <td>{{ value_levels[(d.sp / 100 * 6)|int] }}</td>
+                                        <td>{{ value_levels[(d.sr / 100 * 6)|int] }}</td>
+                                        <td>{{ value_levels[(d.ag / 100 * 6)|int] }}</td>
+                                        <td>{{ value_levels[(d.pw / 100 * 6)|int] }}</td>
+                                        <td>{{ value_evals[(d.con / 100 * 4)|int] }}</td>
+                                        <td>{{ d.wt }}t</td>
+                                        <td>
+                                            {{ d.prize }}万G
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="9">所有している競争竜はいません。</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+</div>
+
+                </div>
+            </div>
+
+            <!-- 所有繁殖牝竜一覧 -->
+            <div>
+                <h3 class="card-title">🌸 所有繁殖牝竜 (母親)</h3>
+                
+                <div>
+<div class="table-wrapper">
+<table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>遺伝力</th>
+                                <th>SP上限</th>
+                                <th>勝負上限</th>
+                                <th>瞬発上限</th>
+                                <th>パワ上限</th>
+                                <th>現役賞金</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if my_parents %}
+                                {% for p in my_parents %}
+                                    <tr>
+                                        <td>
+                                            <a href="action.py?mode=slime&amp;action=detail&amp;dr={{ p.no }}&amp;parent=1">
+                                                <img src="./image/dragon{{ p.fm + 3 }}{{ p.color + 1 }}.png" alt="{{ p.name }}">
+                                                {{ p.name }}
+                                            </a>
+                                        </td>
+                                        <td>{{ p.hr }}%</td>
+                                        <td>{{ value_levels[(p.sp / 100 * 6)|int] }}</td>
+                                        <td>{{ value_levels[(p.sr / 100 * 6)|int] }}</td>
+                                        <td>{{ value_levels[(p.ag / 100 * 6)|int] }}</td>
+                                        <td>{{ value_levels[(p.pw / 100 * 6)|int] }}</td>
+                                        <td>
+                                            {{ p.prize }}万G
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7">所有している繁殖牝竜はいません。（現役ドラゴンを十分活躍させて引退させると繁殖入りします）</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+</div>
+
+                </div>
+            </div>
+
+            <!-- 交配(種付け)フォーム -->
+            {% if my_parents and all_studs %}
+                <div>
+                    <h3 class="card-title">❤️ 交配（新竜誕生）</h3>
+                    
+                    <form action="action.py" method="POST">
+                        <input type="hidden" name="mode" value="slime_action">
+                        <input type="hidden" name="action" value="preg">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                        <div>
+                            <div>
+                                <label><strong>母竜（繁殖牝竜）:</strong></label>
+                                <select class="form-control" name="female_id">
+                                    {% for p in my_parents %}
+                                        <option value="{{ p.no }}">{{ p.name }} (遺伝力: {{ p.hr }}%)</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label><strong>父竜（種竜）:</strong></label>
+                                <select class="form-control" name="male_id">
+                                    {% for s in all_studs %}
+                                        <option value="{{ s.no }}">{{ s.name }} (遺伝力: {{ s.hr }}% / 所有: {{ s.owner_name }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div>
+                                <label><strong>子供の名前（全角カタカナ 3〜10文字程度）:</strong></label>
+                                <input class="form-control" type="text" name="name" placeholder="例: チビドラ" required>
+                            </div>
+
+                            <button class="btn btn--primary" type="submit" {% if my_dragons|length>= max_my_dragon %}disabled title="所有競争竜が満杯です"{% endif %}>❤️ 交配する（無料）</button>
+                        </div>
+                    </form>
+                </div>
+            {% endif %}
+
+            <!-- ドラゴン新規購入フォーム -->
+            {% if my_dragons|length < max_my_dragon %}
+                <div>
+                    <h3 class="card-title">💰 新しいドラゴンを購入する</h3>
+                    <form action="action.py" method="POST">
+                        <input type="hidden" name="mode" value="slime_action">
+                        <input type="hidden" name="action" value="buy_dragon">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                        <div>
+                            <div>
+                                <label><strong>名前（全角カタカナのみ）:</strong></label>
+                                <input class="form-control" type="text" name="name" placeholder="例: ハヤカゼ" required>
+                            </div>
+
+                            <div>
+                                <label><strong>性別:</strong></label>
+                                <select class="form-control" name="fm">
+                                    <option value="0">牡 (オス)</option>
+                                    <option value="1">牝 (メス)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label><strong>得意距離:</strong></label>
+                                <select class="form-control" name="dist">
+                                    <option value="0">短距離</option>
+                                    <option value="1">中距離</option>
+                                    <option value="2">長距離</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button class="btn btn--primary" type="submit" onclick="return confirm('ドラゴンを購入します。よろしいですか？（費用: 500,000G）');">💰 新規購入する (費用 500,000G)</button>
+                    </form>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

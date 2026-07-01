@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップページへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">スレッド一括読込</h2>
+        <p>このスレッドに属するすべての発言を一括で表示します。</p>
+
+        {% if posts %}
+            <!-- スレッド簡易目次 -->
+            <div>
+                <h3 class="card-title">📖 スレッド内目次</h3>
+                <ul>
+                    {% for p in posts %}
+                        <li style="padding-left: {{ p.lx * 15 }}px;">
+                            {% if p.lx > 0 %}└ {% endif %}
+                            <a href="#post-{{ p.no }}">
+                                {{ p.sub }}
+                            </a> - <span>{{ p.name }}</span> <span>(No.{{ p.no }})</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- 各記事の本文一括展開 -->
+            <div>
+                {% for p in posts %}
+                    <div id="post-{{ p.no }}">
+                        <div>
+                            <span>
+                                {{ p.sub }}
+                            </span>
+                            <span>
+                                No.{{ p.no }}
+                                {% if p.reno > 0 %}
+                                    (返信元: No.{{ p.reno }})
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div>
+                            投稿者: <strong>{{ p.name }}</strong> {% if p.town %}({{ p.town }}){% endif %}<br>
+                            投稿日: {{ p.t|datetime_format if p.t is defined else '-' }}
+                        </div>
+
+                        <div>{{ p.msg|safe }}</div>
+
+                        <!-- 各発言への返信リンク -->
+                        <div>
+                            <a href="action.py?mode=bbs&amp;action=msgview&amp;no={{ p.no }}&amp;oya={{ p.oya }}&amp;page={{ page }}">💬 この発言に返信する</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div>指定されたスレッドが見つかりません。</div>
+        {% endif %}
+
+        <div>
+            <a href="action.py?mode=bbs&amp;page={{ page }}">一覧へ戻る</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

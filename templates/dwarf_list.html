@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">ドワーフ宅配便</h2>
+        <p>他の店舗様宛てにアイテムの配送を手配したり、届いた荷物の受け取りが行えます。</p>
+
+        <!-- ドワーフのアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaodwarf.png" alt="宅配ドワーフ" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">宅配ドワーフ</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                ドワーフ宅配便へようこそ！荷物を発送する場合は、右上の「荷物を発送する」ボタンをクリックしてくれい。<br>
+                届いた荷物は代金引換（着払い）の場合、手元資金が足りないと受け取れないから注意するんじゃぞ。
+            </div>
+        </div>
+
+        <!-- アクションバー -->
+        <div>
+            <a href="action.py?mode=dwarf&amp;form=make">📦 荷物を発送する</a>
+        </div>
+
+        <!-- 1. 届いた荷物の確認 (受信リスト) -->
+        <div>
+            <h3 class="card-title">📥 届いた荷物（受け取り待ち）</h3>
+            
+            {% if received %}
+                <div>
+                    {% for d in received %}
+                        <div>
+                            <div>
+                                <img src="./image/item-no-{{ d.item_id }}.png" alt="{{ d.item_name }}" onerror="this.src='./image/item-no-1.png'">
+                                <div>
+                                    <strong>{{ d.item_name }} &times; {{ d.num }}個</strong>
+                                    <span>
+                                        発送元: <strong>{{ d.from_shop }}</strong> (店長: {{ d.from_name }} 様)<br>
+                                        発送日時: {{ d.time|datetime_format }}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- 価格・アクション -->
+                            <div>
+                                <div>
+                                    <span>受け取り必要価格</span>
+                                    <strong style="font-size: 16px; color: {% if d.price > 0 %}#f9e2af{% else %}#a6e3a1{% endif %};">
+                                        {% if d.price > 0 %}{{ "{:,}".format(d.price) }} 円 (着払い){% else %}仕送り (無料){% endif %}
+                                    </strong>
+                                </div>
+                                
+                                <div>
+                                    <!-- 受け取るフォーム -->
+                                    <form action="action.py" method="POST">
+                                        <input type="hidden" name="mode" value="dwarf_action">
+                                        <input type="hidden" name="action" value="receive">
+                                        <input type="hidden" name="delivery_id" value="{{ d.no }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn--primary" type="submit" {% if money < d.price %}disabled title="手元資金が足りません"{% endif %}>📥 受け取る</button>
+                                    </form>
+                                    
+                                    <!-- 返送するフォーム -->
+                                    <form action="action.py" method="POST">
+                                        <input type="hidden" name="mode" value="dwarf_action">
+                                        <input type="hidden" name="action" value="return">
+                                        <input type="hidden" name="delivery_id" value="{{ d.no }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="btn btn--primary" type="submit" onclick="return confirm('本当にこの荷物を送り返しますか？');">↩ 返送</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>届いている荷物はありません。</p>
+            {% endif %}
+        </div>
+
+        <!-- 2. 発送中の荷物の確認 (送信リスト) -->
+        <div>
+            <h3 class="card-title">📤 発送した荷物（配送中）</h3>
+            
+            {% if sent %}
+                <div>
+                    {% for d in sent %}
+                        <div>
+                            <div>
+                                <img src="./image/item-no-{{ d.item_id }}.png" alt="{{ d.item_name }}" onerror="this.src='./image/item-no-1.png'">
+                                <div>
+                                    <strong>{{ d.item_name }} &times; {{ d.num }}個</strong>
+                                    <span>
+                                        宛先: <strong>{{ d.to_shop }}</strong> (店長: {{ d.to_name }} 様)<br>
+                                        発送日時: {{ d.time|datetime_format }}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <span>設定価格 / 状態</span>
+                                <strong style="font-size: 14px; color: {% if d.price > 0 %}#f9e2af{% else %}#a6e3a1{% endif %};">
+                                    {% if d.price > 0 %}{{ "{:,}".format(d.price) }} 円 (着払い){% else %}仕送り (無料){% endif %}
+                                </strong>
+                                <span>🚚 配送中</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>現在、配送中の発送荷物はありません。</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <a href="action.py?mode=my_page">店長室へ戻る</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

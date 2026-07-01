@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="error-panel" style="max-width: 600px; margin: 40px auto; padding: 32px 24px; background: #ffffff; border: 3px solid #dc2626; box-shadow: 6px 6px 0px #dc2626; border-radius: 8px; text-align: center; font-family: 'MS UI Gothic', sans-serif; box-sizing: border-box;">
+    <!-- エラーアイコン -->
+    <div style="font-size: 3.5rem; margin-bottom: 16px; line-height: 1; filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.1));">⚠️</div>
+
+    <!-- タイトル -->
+    <h2 style="font-size: 1.5rem; font-weight: bold; color: #dc2626; margin: 0 0 20px 0; border-bottom: 2px solid #dc2626; padding-bottom: 8px;">エラーが発生しました</h2>
+
+    <!-- メッセージ記述部 -->
+    <div style="font-size: 1.05rem; color: #4b5563; line-height: 1.6; margin-bottom: 28px; text-align: left; background-color: #fef2f2; padding: 16px; border: 1px dashed #fca5a5; border-radius: 6px;">
+        {{ message | safe }}
+    </div>
+
+    <!-- アクションリンクボタン -->
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <!-- ブラウザの履歴で戻る -->
+        <button class="btn btn--primary" onclick="history.back()" style="padding: 10px 24px; font-weight: bold; font-size: 0.95rem; cursor: pointer; border-radius: 4px;">🔙 前の画面へ戻る</button>
+        <a href="index.py" class="btn btn--secondary" style="padding: 10px 24px; text-decoration: none; font-weight: bold; color: #4b5563; font-size: 0.95rem;">🏠 トップページへ</a>
+    </div>
+</div>
+{% endblock %}

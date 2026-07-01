@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-m);">
+    <a href="action.py?mode=slime&amp;action=info" class="tab-link {% if action == 'info' or not action %}active{% endif %}">📰 ドラゴンスポ</a>
+    <a href="action.py?mode=slime&amp;action=rd" class="tab-link {% if action == 'rd' and rcode != 1 %}active{% endif %}">🐲 登竜レース</a>
+    <a href="action.py?mode=slime&amp;action=rd&amp;code=1" class="tab-link {% if action == 'rd' and rcode == 1 %}active{% endif %}">🏆 重賞レース</a>
+    {% if username %}
+        <a href="action.py?mode=slime&amp;action=ranch" class="tab-link {% if action == 'ranch' %}active{% endif %}">🏡 牧場</a>
+        <a href="action.py?mode=slime&amp;action=stable" class="tab-link {% if action == 'stable' %}active{% endif %}">🐴 厩舎</a>
+        <a href="action.py?mode=slime&amp;action=jock" class="tab-link {% if action == 'jock' %}active{% endif %}">🏇 騎手</a>
+    {% endif %}
+</div>
+<div class="card">
+<div>
+    <div>
+        <!-- 騎手のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoslime5.png" alt="ジョッキー" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">ジョッキー</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                {% if not my_jk %}
+                    フォッフォッフォ、お主の専属騎手がおらんようじゃな。<br>
+                    騎手を雇えば、自分のドラゴンに騎乗させてレースへ出走させることができるぞい。逃げや差しの得意技術が成績に大きく響くのじゃ。（雇用費: 500,000G）
+                {% else %}
+                    こちらは専属ジョッキーの <b>{{ my_jk.name }}</b> でございます。<br>
+                    ドラゴンの特性を引き出してレースで勝てるよう、全力で騎乗いたします！
+                {% endif %}
+            </div>
+        </div>
+
+        {% if not my_jk %}
+            <!-- 1. 騎手未雇用時 -->
+            <div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="card-title">🏇 新しい専属騎手を雇用する</h3>
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="slime_action">
+                    <input type="hidden" name="action" value="jock_new">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div>
+                        <label><strong>騎手名:</strong></label>
+                        <input class="form-control" type="text" name="name" placeholder="例: ユタカ" required>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit" onclick="return confirm('専属騎手を雇用します。よろしいですか？（費用: 500,000G）');">🏇 騎手を雇用する (費用 {{ "{:,}".format(jk_est_cost) }}G)</button>
+                </form>
+            </div>
+        {% else %}
+            <!-- 2. 騎手情報 -->
+            <div>
+                <div>
+                    <span>所属: {{ username }} 様</span>
+                    <strong>専属騎手: {{ my_jk.name }}</strong>
+                </div>
+                <div>
+                    <div>
+                        <span>逃げ・先行 / 差し・追込 技術</span>
+                        <strong>{{ my_jk.ahead }}/100 | {{ my_jk.back }}/100</strong>
+                    </div>
+                    <div>
+                        <span>成績 (G1-G2-G3-OP)</span>
+                        <strong>{{ my_jk.g1win }}-{{ my_jk.g2win }}-{{ my_jk.g3win }}-{{ my_jk.sdwin }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 詳細能力カード -->
+            <div>
+                <h3 class="card-title">📊 騎手能力詳細</h3>
+                
+                <div>
+                    <div>
+                        <strong>🏃 前受け（逃げ・先行）の巧さ:</strong>
+                        <div>
+                            <div style="width: {{ my_jk.ahead }}%; height: 100%; background: linear-gradient(90deg, #89b4fa, #89dceb);"></div>
+                        </div>
+                        <span>{{ my_jk.ahead }}%</span>
+                    </div>
+
+                    <div>
+                        <strong>🏃 後追い（差し・追込）の巧さ:</strong>
+                        <div>
+                            <div style="width: {{ my_jk.back }}%; height: 100%; background: linear-gradient(90deg, #eba0ac, #f38ba8);"></div>
+                        </div>
+                        <span>{{ my_jk.back }}%</span>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div>
+                    <span>✨</span>
+                    <div>
+                        <strong>特殊騎乗能力 (獲得スキル)</strong>
+                        <span>
+                            {{ jk_specials[my_jk.sp] }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+Error: '>' not supported between instances of 'int' and 'NoneType'
+FORM: {'mode': 'item_s', 'action': 'use', 'item_id': '63', 'recipe_index': '1', 'count': '1', 'csrf_token': 'dummy_csrf_token', 's': 'dummy_csrf_token'}
+Session Username: ねじりん
+Traceback (most recent call last):
+  File "d:\Apache24\htdocs\Antigravity\商人物語\cgi_py\shop\item.py", line 364, in item_s_action
+    if req_needpoint > target_user.get("point", 0):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'int' and 'NoneType'

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}メンテナンス中 - 商人物語
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <div>&#128736;</div>
+        <h2 class="card-title">ただいまメンテナンス中です</h2>
+        <p>
+            誠に申し訳ございませんが、現在システムのメンテナンスを行っております。<br>
+            メンテナンスが終了するまで、しばらくお待ちください。
+        </p>
+        <p>
+            ※ 管理者の方は管理者ログインから管理室にアクセスできます。
+        </p>
+        
+        <div>
+            <a href="action.py?mode=admin">管理者ログイン</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

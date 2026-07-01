@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ title }}{% endblock %} - 商人物語</title>
+    
+    <!-- CSS 分離設計 -->
+    <link rel="stylesheet" href="./css_js/re_common.css">
+    <link rel="stylesheet" href="./css_js/re_game.css">
+    <link rel="stylesheet" href="./css_js/re_mobile.css">
+    <style>
+    /* NPC アドバイザー吹き出しデザイン */
+    .npc-advisor {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        background-color: #ffffff;
+        border: 2px solid #202020;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 24px;
+        box-shadow: 4px 4px 0px #202020;
+    }
+    .npc-advisor__avatar-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 64px;
+        flex-shrink: 0;
+    }
+    .npc-advisor__avatar {
+        width: 48px;
+        height: 48px;
+        image-rendering: pixelated;
+        border: none;
+        margin-bottom: 4px;
+        filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));
+    }
+    .npc-advisor__name {
+        font-size: 0.75rem;
+        font-weight: bold;
+        color: #202020;
+        text-align: center;
+        background-color: #f0f0f0;
+        padding: 1px 6px;
+        border-radius: 4px;
+        border: 1px solid #202020;
+        white-space: nowrap;
+    }
+    .npc-advisor__bubble {
+        position: relative;
+        background: #fdfdfd;
+        border: 1px solid #202020;
+        border-radius: 6px;
+        padding: 12px 16px;
+        flex-grow: 1;
+        color: #202020;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+    .npc-advisor__bubble::after, .npc-advisor__bubble::before {
+        right: 100%;
+        top: 24px;
+        border: solid transparent;
+        content: " ";
+        height: 0;
+        width: 0;
+        position: absolute;
+        pointer-events: none;
+    }
+    .npc-advisor__bubble::after {
+        border-color: rgba(253, 253, 253, 0);
+        border-right-color: #fdfdfd;
+        border-width: 8px;
+        margin-top: -8px;
+    }
+    .npc-advisor__bubble::before {
+        border-color: rgba(32, 32, 32, 0);
+        border-right-color: #202020;
+        border-width: 9px;
+        margin-top: -9px;
+    }
+    
+    /* カラーバーゲージ */
+    .color-bar {
+        display: inline-flex;
+        align-items: center;
+        vertical-align: middle;
+        line-height: 0;
+    }
+    .color-bar img {
+        height: 12px;
+        display: inline-block;
+        margin: 0;
+        padding: 0;
+        border: none;
+    }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="layout-wrapper">
+        <header class="main-header">
+            <h1 class="logo"><a href="index.py">商人物語</a></h1>
+            {% block navigation %}{% endblock %}
+        </header>
+
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="main-footer">
+            <p>&copy; 2026 商人物語 Python3 Refactoring. All rights reserved.</p>
+            <p class="version-info">Ver 3.0 (Python3 CGI)</p>
+        </footer>
+    </div>
+</body>
+</html>

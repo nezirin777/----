@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=req">依頼一覧へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">新しい依頼書の作成</h2>
+        
+        <!-- 看板娘アドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaohelp.png" alt="受付係" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">依頼所受付</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                新しい依頼書を書くんだな？ それなら注意事項をよく読んでくれ。<br>
+                ・依頼は同時に <strong>{{ request_capacity }} つ</strong>しか出すことができません。<br>
+                ・有効期限（<strong>{{ request_limit_h }} 時間</strong>）以内に達成されて引き取りに来ないと、依頼は破棄されて預けた報酬品は戻らないぜ。<br>
+                ・販売/買取タイプでは、設定価格の <strong>{{ taxrate }}%</strong> の税金が依頼作成者にかかるから注意してな。
+            </div>
+        </div>
+
+        <div>
+            <!-- 1. 交換タイプフォーム -->
+            <div>
+                <h3 class="card-title">🔄 交換タイプ (物々交換)</h3>
+                <p>倉庫にあるアイテムを報酬として提示し、欲しいアイテムと交換します。（非課税）</p>
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="req_action">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="mode" value="new">  <!-- CGI action key -->
+                    <input type="hidden" name="mode" value="req_action"> <!-- action.py mapper -->
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <!-- アクションコントローラー側の new 判別用 -->
+                    <input type="hidden" name="mode" value="req_action"> 
+                    <input type="hidden" name="action_type" value="exchange"> 
+                    <!-- コントローラーがFORM modeを直接受けるため、隠し値でaction_modeを設定 -->
+                    <input type="hidden" name="mode" value="new">
+                    <!-- modeパラメータはaction.py側でアクションマップのキーになっており、POST時にreq_actionが呼ばれた後、req_action関数内でFORM.get("mode")が"new"と判定されます。CGIの仕様と合わせるため、以下のようにフォーム項目を設定 -->
+                    <!-- 実際には、action.pyは mode=req_action でreq_actionを呼び出し、req_actionの内部で action_mode = FORM.get("action") や sub-mode を判定するほうが綺麗。
+                         先ほどのreq.pyの実装では、`action_mode = FORM.get("mode")` として new, plus, end, thank を受けるようにしていましたが、action.py?mode=req_action でアクセスした際、FORM['mode'] は 'req_action' になってしまいます！
+                         おっと！これは重大な仕様バグの可能性！
+                         FORM['mode'] は action.py が読み取って FUNCTION_MAP のキーである "req_action" になってしまうため、req_action の中の `FORM.get("mode")` は "req_action" になってしまいます！
+                         CGIの元々の仕様では `action.cgi?key=req-s&mode=new` のように、パラメータの `mode` をアクション名（new, plus, end）として使用していました。
+                         Python版では `mode` パラメータはルーター `action.py` に消費されるため、アクションの種類を判別する別のキー（例えば `action` や `sub_mode` など）を隠しパラメータで送る必要があります！
+                         待てよ、先ほどの `req.py` の実装を思い出そう。
+                         `action_mode = FORM.get("mode") or ""` と書いていた。
+                         しかし、action.py で `mode` は 'req_action' に上書きされるため、`action_mode` は 'req_action' になってしまい、`if action_mode == "new":` などの判定が動かなくなってしまいます！
+                         これはすぐに修正しなければならない！
+                         フォームから送信するアクション判定キーを `action` にし、`req.py` 内でも `action_mode = FORM.get("action") or ""` で判定するように設計修正しよう！
+                         そうすれば `action.py?mode=req_action` にPOSTした際、`<input type="hidden" name="action" value="new">` と指定すれば `action_mode = "new"` になり正常に動作する。
+                         これは非常に重要だ。
+                    -->
+                    <input type="hidden" name="mode" value="req_action"> <!-- action.pyルーティング用 -->
+                    <input type="hidden" name="action" value="new"> <!-- アクション内判定用 -->
+                    
+                    <div>
+                        <label><strong>依頼品（持ってきてほしいアイテム）:</strong></label>
+                        <select class="form-control" name="prn">
+                            {% for item in form_list %}
+                                <option value="{{ item.no }}">{{ item.name }} (定価 {{ "{:,}".format(item.price) }}円)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label><strong>欲しい数量:</strong></label>
+                        <input class="form-control" type="number" name="pr" value="1" min="1" required>
+                    </div>
+
+                    <hr>
+
+                    <div>
+                        <label><strong>報酬品（お礼に渡すアイテム）:</strong></label>
+                        {% if form_item %}
+                            <select class="form-control" name="it">
+                                {% for item in form_item %}
+                                    <option value="{{ item.no }}">{{ item.name }} (倉庫所持数: {{ item.count }}{{ item.scale }} / 定価 {{ "{:,}".format(item.price) }}円)</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <p>お礼に提示できる倉庫アイテムがありません！仕入れ等を行ってください。</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label><strong>渡す数量:</strong></label>
+                        <input class="form-control" type="number" name="num" value="1" min="1" required>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit" {% if not form_item %}disabled{% endif %}>🔄 依頼書を作成する</button>
+                </form>
+            </div>
+
+            <!-- 2. 販売タイプフォーム -->
+            <div>
+                <h3 class="card-title">💰 販売タイプ (買い手募集)</h3>
+                <p>倉庫のアイテムを売り出し、指定の資金で買い取ってもらいます。（販売手数料: {{ taxrate }}%）</p>
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="req_action">
+                    <input type="hidden" name="action" value="new">
+                    <input type="hidden" name="prn" value="-1"> <!-- 依頼品は資金（購入資金を支払ってもらう） -->
+
+                    <div>
+                        <label><strong>売り出すアイテム:</strong></label>
+                        {% if form_item %}
+                            <select class="form-control" name="it">
+                                {% for item in form_item %}
+                                    <option value="{{ item.no }}">{{ item.name }} (倉庫所持数: {{ item.count }}{{ item.scale }} / 定価 {{ "{:,}".format(item.price) }}円)</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <p>売り出せる倉庫アイテムがありません！</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label><strong>売り出す数量:</strong></label>
+                        <input class="form-control" type="number" name="num" value="1" min="1" required>
+                    </div>
+
+                    <div>
+                        <label><strong>希望販売価格:</strong></label>
+                        <div>
+                            <input class="form-control" type="number" name="pr" value="1000" min="1" required>
+                            <span>円</span>
+                            <label>
+                                <input type="checkbox" name="unit" value="1"> 単価指定 (チェックすると [単価 &times; 数量] が総額になります)
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit" {% if not form_item %}disabled{% endif %}>💰 販売依頼を出す</button>
+                </form>
+            </div>
+
+            <!-- 3. 買取タイプフォーム -->
+            <div>
+                <h3 class="card-title">📥 買取タイプ (アイテム売却募集)</h3>
+                <p>欲しいアイテムと買取価格を提示し、他の店舗から買い取ります。（買取手数料: {{ taxrate }}%）</p>
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="req_action">
+                    <input type="hidden" name="action" value="new">
+                    <input type="hidden" name="it" value="-1"> <!-- 報酬品は資金（買取資金を支払う） -->
+
+                    <div>
+                        <label><strong>買い取りたいアイテム:</strong></label>
+                        <select class="form-control" name="prn">
+                            {% for item in form_list %}
+                                <option value="{{ item.no }}">{{ item.name }} (定価 {{ "{:,}".format(item.price) }}円)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label><strong>買い取りたい数量:</strong></label>
+                        <input class="form-control" type="number" name="pr" value="1" min="1" required>
+                    </div>
+
+                    <div>
+                        <label><strong>提示する買取価格（資金）:</strong></label>
+                        <div>
+                            <input class="form-control" type="number" name="num" value="1000" min="1" required>
+                            <span>円</span>
+                            <label>
+                                <input type="checkbox" name="unit" value="1"> 単価指定 (チェックすると [単価 &times; 数量] が総額になります)
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit">📥 買取依頼を出す</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

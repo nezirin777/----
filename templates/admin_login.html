@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}管理者ログイン - 商人物語
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">管理者用管理室</h2>
+        <p>管理パスワードを入力してログインしてください。</p>
+        
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="admin_action">
+            <input type="hidden" name="action_mode" value="login">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            
+            <div>
+                <label for="pw">管理パスワード</label>
+                <input class="form-control" type="password" id="pw" name="pw" required placeholder="パスワードを入力..." autofocus>
+            </div>
+            
+            <div>
+                <button class="btn btn--primary" type="submit">ログイン</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

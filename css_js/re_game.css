@@ -1,0 +1,884 @@
+/* ====================================================== */
+/* re_game.css                                            */
+/* 設計層: 個別ゲーム・各パーツの基本デザイン（PC基準）   */
+/* ====================================================== */
+
+/* ====================================================== */
+/* 0. Foundation / Reset                                  */
+/* ====================================================== */
+/* 個別画面向けの基本リセット等 */
+
+/* ====================================================== */
+/* 1. Layout Core (骨組み・整列)                          */
+/* ====================================================== */
+/* 自身に枠線、背景、余白を持たせず、並べる機能のみに専念する */
+.layout-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, var(--space-m));
+}
+
+.layout-stack--sm {
+  --stack-gap: var(--space-s);
+}
+
+.layout-stack--lg {
+  --stack-gap: var(--space-l);
+}
+
+.layout-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--space-s));
+}
+
+.layout-cluster--center {
+  justify-content: center;
+}
+
+.layout-cluster--between {
+  justify-content: space-between;
+}
+
+.layout-cluster--start {
+  justify-content: flex-start;
+}
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--grid-min, 280px), 1fr));
+  gap: var(--grid-gap, var(--space-m));
+}
+
+.layout-grid--2col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.layout-grid--3col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* ====================================================== */
+/* 2. Width System (表示幅の管理)                         */
+/* ====================================================== */
+.content-sm {
+  width: 95%;
+  max-width: 650px;
+  margin-inline: auto;
+}
+
+.content-md {
+  width: 95%;
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.content-lg {
+  width: 95%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+/* ====================================================== */
+/* 3. Card Core (ウィンドウ風カードUI)                     */
+/* ====================================================== */
+/* レトロゲームのウィンドウを模したダブルボーダー仕様 */
+.card {
+  box-sizing: border-box;
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 3px double var(--text-color);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-m);
+  margin-bottom: var(--space-m);
+  border-radius: var(--radius-s);
+}
+
+.card-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-bottom: 2px solid var(--text-color);
+  padding-bottom: var(--space-xs);
+  margin-top: 0;
+  margin-bottom: var(--space-m);
+  color: var(--text-color);
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+/* Modifier */
+.card--primary {
+  border-color: var(--primary);
+  background-color: rgba(252, 251, 255, 0.95);
+}
+
+.card--danger {
+  border-color: var(--red);
+  background-color: rgba(255, 240, 240, 0.95);
+}
+
+.card--warning {
+  border-color: var(--yellow);
+  background-color: rgba(255, 255, 240, 0.95);
+}
+
+.card--success {
+  border-color: var(--green);
+  background-color: rgba(240, 255, 240, 0.95);
+}
+
+/* ====================================================== */
+/* 4. Button Core (レトロな立体ベベルボタン)               */
+/* ====================================================== */
+.btn {
+  display: inline-block;
+  padding: 6px 16px;
+  font-size: 11pt;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none !important;
+  cursor: pointer;
+  background-color: #e0e0e0;
+  color: #000000 !important;
+  border-style: solid;
+  border-width: 2px;
+  border-color: #ffffff #888888 #888888 #ffffff;
+  box-shadow: 1px 1px 0px rgba(0,0,0,0.2);
+  transition: none;
+  user-select: none;
+  border-radius: 2px;
+  top: 0 !important;
+}
+
+.btn:hover {
+  background-color: #d5d5d5;
+  border-color: #ffffff #666666 #666666 #ffffff;
+  color: #000000 !important;
+  top: 0 !important;
+}
+
+.btn:active {
+  border-color: #888888 #ffffff #ffffff #888888;
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* Modifier */
+.btn--primary {
+  background-color: #d9ff99;
+  border-color: #ffffff #7b9c46 #7b9c46 #ffffff;
+}
+.btn--primary:hover {
+  background-color: #cbeb87;
+  border-color: #ffffff #5d7a31 #5d7a31 #ffffff;
+}
+
+.btn--danger {
+  background-color: #ffcccc;
+  border-color: #ffffff #b38888 #b38888 #ffffff;
+}
+.btn--danger:hover {
+  background-color: #ffb3b3;
+  border-color: #ffffff #996666 #996666 #ffffff;
+}
+
+.btn--link {
+  background: none;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  color: var(--link-color) !important;
+  cursor: pointer;
+  font-weight: bold;
+  
+  &:hover {
+    background: none;
+    color: crimson !important;
+    text-decoration: underline;
+  }
+}
+
+.btn--sm {
+  padding: 2px 8px;
+  font-size: 85%;
+}
+
+.btn--block {
+  display: block;
+  width: 100%;
+}
+
+/* ====================================================== */
+/* 5. Form Core (入力フォーム)                            */
+/* ====================================================== */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+}
+
+.form-label {
+  font-size: 90%;
+  font-weight: bold;
+  color: var(--text-color);
+}
+
+.form-control {
+  width: 100%;
+  padding: var(--space-s);
+  border: 2px solid #505050;
+  background-color: #ffffff;
+  color: #000000;
+  border-radius: var(--radius-s);
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.1);
+  
+  &:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: inset 1px 1px 2px rgba(0,0,0,0.1), 0 0 0 2px rgba(152, 160, 200, 0.2);
+  }
+}
+
+/* ====================================================== */
+/* 6. Badge / State Core (バッジ・ステータス表示)          */
+/* ====================================================== */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 85%;
+  font-weight: bold;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--text-color);
+  background-color: #ffffff;
+  color: var(--text-color);
+}
+
+.shop-badge {
+  background-color: #fff789;
+  border: 1px solid var(--text-color);
+  padding: var(--space-xs) var(--space-s);
+  font-weight: bold;
+  font-size: 90%;
+  border-radius: var(--radius-s);
+}
+
+.dignity-badge {
+  background-color: #d9ff99;
+  border: 1px solid var(--text-color);
+  padding: var(--space-xs) var(--space-s);
+  font-weight: bold;
+  font-size: 90%;
+  border-radius: var(--radius-s);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.dig-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* ====================================================== */
+/* 7. Utility (微調整用共通クラス)                        */
+/* ====================================================== */
+.u-text-center { text-align: center !important; }
+.u-text-right { text-align: right !important; }
+.u-text-bold { font-weight: bold !important; }
+.u-mt-m { margin-top: var(--space-m) !important; }
+.u-mb-m { margin-bottom: var(--space-m) !important; }
+.u-p-m { padding: var(--space-m) !important; }
+.u-bg-warning-light { background-color: #fff9c4 !important; border: 1px solid #fbc02d !important; }
+.d-flex { display: flex !important; }
+.items-center { align-items: center !important; }
+.justify-center { justify-content: center !important; }
+.gap-s { gap: var(--space-s) !important; }
+.w-full { width: 100% !important; }
+.text-center { text-align: center !important; }
+.p-m { padding: var(--space-m) !important; }
+
+/* ====================================================== */
+/* 8. Top Page (ログイン画面 / index.html で使用)          */
+/* ====================================================== */
+.top-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-m);
+}
+
+.open-info {
+  margin-top: var(--space-m);
+  padding: var(--space-s);
+  background-color: var(--light-gray);
+  border-radius: var(--radius-s);
+  text-align: center;
+  border: 1px dashed var(--gray);
+}
+
+.status-ok {
+  color: var(--green);
+  font-weight: bold;
+  margin: 0;
+}
+
+.status-full {
+  color: var(--red);
+  font-weight: bold;
+  margin: 0;
+}
+
+/* ランキングテーブル */
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--text-color);
+  border-radius: var(--radius-s);
+  margin-bottom: var(--space-m);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  background-color: #ffffff;
+  
+  & th, & td {
+    padding: var(--space-s) var(--space-m);
+    border: 1px solid #e0e0e0;
+  }
+  
+  & th {
+    background-color: #e8e8e8;
+    color: var(--text-color);
+    font-weight: bold;
+    font-size: 95%;
+  }
+  
+  & tr:nth-child(even) {
+    background-color: var(--table-row-bg);
+  }
+}
+
+.u-color-gold {
+  color: #b58900 !important;
+}
+
+.u-color-danger {
+  color: var(--red) !important;
+}
+
+.u-color-success {
+  color: var(--green) !important;
+}
+
+/* ====================================================== */
+/* 9. My Page (店長室・メイン画面 / main.html で使用)       */
+/* ====================================================== */
+.main-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: var(--space-m);
+}
+
+/* 店舗マップテーブルのコンテナ */
+.shop-grid-container {
+  display: flex;
+  justify-content: center;
+  margin-block: var(--space-s);
+}
+
+/* 店舗マップテーブル */
+.shop-grid-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  box-shadow: var(--shadow-md);
+  background: transparent;
+  width: 400px;
+  height: 192px;
+  border-radius: var(--radius-s);
+  
+  & td {
+    padding: 0;
+    margin: 0;
+    border: none;
+  }
+}
+
+.shop-grid-col-1 {
+  width: 208px;
+}
+.shop-grid-col-2 {
+  width: 96px;
+}
+.shop-grid-col-3 {
+  width: 48px;
+}
+.shop-grid-col-4 {
+  width: 48px;
+}
+
+.shop-grid-row-1 {
+  height: 64px;
+}
+.shop-grid-row-2 {
+  height: 80px;
+}
+.shop-grid-row-3 {
+  height: 48px;
+}
+
+/* 個別セルの背景画像 */
+.shop-cell-1a {
+  background-image: url('../image/map/shop1a.png');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.shop-cell-2a {
+  background-image: url('../image/map/shop2a.png');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.shop-cell-1b {
+  background-image: url('../image/map/shop1b.png');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.shop-cell-2b {
+  background-image: url('../image/map/shop2b.png');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.shop-cell-1c {
+  background-image: url('../image/map/shop1c.png');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.shop-cell-2c {
+  background-image: url('../image/map/shop2c.png');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* アイコン選択用グリッド */
+.icon-select-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-s);
+  margin-block: var(--space-m);
+}
+
+/* 図書館（アイテム図鑑）2カラムレイアウト */
+/* タブナビゲーション・ボタンの視認性改善 */
+.tab-link {
+  background-color: #f3f4f6 !important;
+  color: #1f2937 !important;
+  border: 1px solid #d1d5db !important;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  border-radius: var(--radius-s);
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.tab-link:hover {
+  background-color: #e5e7eb !important;
+  color: #111827 !important;
+}
+
+.tab-link.active {
+  background-color: #1d4ed8 !important;
+  color: #ffffff !important;
+  border-color: #1d4ed8 !important;
+}
+
+.library-container {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: var(--space-l);
+  margin-top: var(--space-m);
+}
+
+@media (max-width: 768px) {
+  .library-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 図書館サイドバー（リストパネル） */
+.library-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  background-color: #1e1e2e;
+  border: 1px solid #313244;
+  padding: var(--space-m);
+  border-radius: var(--radius-m);
+  max-height: 600px;
+}
+
+.library-search-form {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.library-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.library-item-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: 8px var(--space-s);
+  border-radius: var(--radius-s);
+  text-decoration: none;
+  color: #cdd6f4;
+  background-color: #252538;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.library-item-link:hover {
+  background-color: #313244;
+  border-color: #89b4fa;
+  transform: translateX(2px);
+  color: #89b4fa;
+}
+
+.library-item-link.active {
+  background-color: rgba(137, 180, 250, 0.15);
+  border-color: #89b4fa;
+  color: #89b4fa;
+  font-weight: bold;
+}
+
+.library-item-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 1px 0px rgba(0, 0, 0, 0.4));
+}
+
+/* 図書館詳細カード */
+.library-detail-card {
+  background-color: #1e1e2e;
+  border: 1px solid #313244;
+  border-radius: var(--radius-m);
+  padding: var(--space-l);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.library-detail-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  border-bottom: 1px solid #313244;
+  padding-bottom: var(--space-m);
+}
+
+.library-detail-header img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 2px 0px rgba(0, 0, 0, 0.5));
+}
+
+.library-detail-name {
+  margin: 0;
+  color: #89b4fa;
+  font-size: 1.5rem;
+}
+
+.library-detail-no {
+  font-size: 0.85rem;
+  color: #a6adc8;
+}
+
+.library-detail-desc {
+  color: #cdd6f4;
+  font-size: 1rem;
+  line-height: 1.6;
+  background-color: #252538;
+  padding: var(--space-m);
+  border-radius: var(--radius-s);
+  border-left: 4px solid #89b4fa;
+  margin: 0;
+}
+
+.library-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-m);
+}
+
+.library-detail-info-item {
+  background-color: #252538;
+  border: 1px solid #313244;
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-s);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-detail-info-label {
+  font-size: 0.8rem;
+  color: #a6adc8;
+}
+
+.library-detail-info-value {
+  font-size: 1.1rem;
+  color: #cdd6f4;
+  font-weight: bold;
+}
+
+/* レシピ装飾カード */
+.recipe-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.recipe-timeline-card {
+  background-color: #252538;
+  border: 1px solid #313244;
+  border-radius: var(--radius-s);
+  padding: var(--space-m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.recipe-timeline-title {
+  font-weight: bold;
+  color: #a6e3a1;
+  font-size: 0.95rem;
+  border-bottom: 1px dashed #313244;
+  padding-bottom: 4px;
+}
+
+.recipe-flow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  flex-wrap: wrap;
+}
+
+.recipe-flow-materials, .recipe-flow-results {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recipe-flow-arrow {
+  color: #f9e2af;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.recipe-material-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.9rem;
+  color: #cdd6f4;
+}
+
+.recipe-material-img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+
+.main__cell {
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.main__cell--alt {
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.main__img {
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.5));
+}
+
+.main__img--alt {
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));
+}
+
+/* コメント更新フォーム */
+.comment-form {
+  margin-top: var(--space-m);
+  padding: var(--space-s);
+  background-color: var(--light-gray);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--gray);
+}
+
+.comment-form .form-group {
+  flex-grow: 1;
+}
+
+/* 各種パラメータの表示 */
+.parameter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-s);
+  margin-top: var(--space-m);
+}
+
+.param-item {
+  background-color: #ffffff;
+  border: 1px solid var(--gray);
+  padding: var(--space-s);
+  border-radius: var(--radius-s);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.param-label {
+  font-size: 80%;
+  font-weight: bold;
+  color: #888888;
+}
+
+.param-value {
+  font-size: 110%;
+  font-weight: bold;
+  color: var(--text-color);
+}
+
+/* プログレスバー */
+.progress-bar-container {
+  width: 100%;
+  height: 10px;
+  background-color: #e0e0e0;
+  border-radius: var(--radius-s);
+  overflow: hidden;
+  border: 1px solid #bbbbbb;
+  margin-top: 4px;
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: var(--primary);
+  width: 0%;
+}
+
+.progress-bar--popularity {
+  background-color: var(--green);
+}
+
+.progress-bar--garbage {
+  background-color: var(--red);
+}
+
+/* 右側メニュー */
+.menu-card {
+  height: fit-content;
+}
+
+.menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.menu-link {
+  display: block;
+  padding: var(--space-s) var(--space-m);
+  background-color: var(--light-gray);
+  border: 1px solid var(--gray);
+  border-radius: var(--radius-s);
+  color: var(--text-color) !important;
+  font-weight: bold;
+  box-shadow: var(--shadow-sm);
+  
+  &:hover {
+    background-color: #e8e8e8;
+    color: crimson !important;
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+}
+
+.system-status {
+  margin-top: var(--space-m);
+  font-size: 80%;
+  color: #888888;
+  border-top: 1px dashed var(--gray);
+  padding-top: var(--space-s);
+}
+
+/* ====================================================== */
+/* 10. Town Page (城下町の風景 / town.html で使用)          */
+/* ====================================================== */
+.town-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  border: none;
+  background-color: transparent;
+  
+  & td {
+    padding: 0 !important;
+    border: none !important;
+    margin: 0 !important;
+  }
+}
+
+.town__img {
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.5));
+}
+
+.town__img--alt {
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));
+}
+
+/* 各種手続き画面用スタイル */
+.other-grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-m);
+  margin-top: var(--space-m);
+}
+
+.other-card-section {
+  background-color: #fcfcfd;
+  border: 1px solid var(--gray);
+  padding: var(--space-m);
+  border-radius: var(--radius-s);
+  color: var(--text-color);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.other-card-section h3 {
+  margin-top: 0;
+  border-bottom: 1px dashed var(--text-color);
+  padding-bottom: 6px;
+  color: var(--text-color);
+}

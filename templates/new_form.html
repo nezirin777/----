@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <!-- 案内人のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoguide.png" alt="案内人" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">案内人</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                いらっしゃいませ！商人の街へようこそ！<br>
+                あなたのお店の名前、店主名、パスワード、そしてお好きな顔アイコンを決めて「オープンする」ボタンを押してください。<br>
+                新米店長さんには、最初の資金や役立つアイテムがいくつか支給されますよ。
+            </div>
+        </div>
+        
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="new_register">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            
+            <div>
+                <label for="sname">店舗名 <span>*</span></label>
+                <input class="form-control" type="text" id="sname" name="sname" required placeholder="店舗名 (全角2〜10文字)">
+                <small>全角10文字(20バイト)以内。カンマやコロンは使えません。</small>
+            </div>
+            
+            <div>
+                <label for="name">経営者名 <span>*</span></label>
+                <input class="form-control" type="text" id="name" name="name" required placeholder="あなたの名前 (全角6文字以内)">
+                <small>全角6文字(12バイト)以内。他の店舗と重複できません。</small>
+            </div>
+            
+            <div>
+                <label for="pass1">パスワード <span>*</span></label>
+                <input class="form-control" type="password" id="pass1" name="pass1" required placeholder="半角英数字8文字以内">
+                <small>半角英数字・ハイフン・アンダースコア。最大8文字。</small>
+            </div>
+            
+            <div>
+                <label for="pass2">確認パスワード <span>*</span></label>
+                <input class="form-control" type="password" id="pass2" name="pass2" required placeholder="パスワードを再入力">
+            </div>
+
+            <div>
+                <label>店長顔アイコン <span>*</span></label>
+                <div>
+                    {% for icon in icons %}
+                    <label>
+                        <input type="radio" name="icon" value="{{ icon }}" {% if loop.first %}checked{% endif %}>
+                        <img src="./image/kao/kao{{ icon }}.png" alt="Icon {{ icon }}" onerror="this.src='./image/kao/kao1.png'">
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div>
+                <button class="btn btn--primary" type="submit">お店を開店する！</button>
+                <a href="index.py">トップページへ戻る</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+{% endblock %}

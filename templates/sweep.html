@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">お掃除</h2>
+        <p>お店のごみ掃除を行います。ごみがたまるとお店の人気が下がりやすくなります。</p>
+
+        <!-- お掃除のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaosweep.png" alt="お掃除係" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">お掃除係</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                {% if trush < 10000 %}
+                    現在、お店に目立ったごみはありませんね。<br>
+                    またごみがたまったら、こまめにお掃除しましょう！
+                {% else %}
+                    現在、お店にはおおよそ <strong>{{ trush_kg }} kg</strong> 相当のごみが溜まっています。<br>
+                    すべて片付けるには <strong>{{ time_needed }} 時間</strong> ほどかかりそうです。
+                {% endif %}
+            </div>
+        </div>
+
+        {% if trush >= 10000 %}
+            {% if stock_time < 1 %}
+                <div>
+                    現在、お掃除を行うための経営時間（持ち時間）が足りません（1時間未満）。時間が回復するのを待ってください。
+                </div>
+            {% else %}
+                <form action="action.py" method="POST">
+                    <input type="hidden" name="mode" value="sweep_action">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div>
+                        <label for="cnt1">お掃除時間を選択</label>
+                        <div>
+                            <select class="form-control" name="cnt1" id="cnt1">
+                                <option value="0">--- 選択してください ---</option>
+                                {% for opt in qty_options %}
+                                    <option value="{{ opt.hours }}">{{ opt.label }}</option>
+                                {% endfor %}
+                            </select>
+                            <span>時間、もしくは直接入力：</span>
+                            <input class="form-control" type="text" name="cnt2" placeholder="時間">
+                            <span>時間</span>
+                        </div>
+                        <small>※直接指定を空欄にした場合、左側の選択された時間が優先されます。（現在所持時間：{{ stock_time }} 時間）</small>
+                    </div>
+
+                    <div>
+                        <a href="action.py?mode=my_page">戻る</a>
+                        <button class="btn btn--primary" type="submit">お掃除する</button>
+                    </div>
+                </form>
+            {% endif %}
+        {% else %}
+            <div>
+                <a href="action.py?mode=my_page">店長室へ戻る</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

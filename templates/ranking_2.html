@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}爵位順位 - 商人物語
+{% endblock %}
+
+{% block navigation %}
+<div>
+    <a href="index.py">トップへ戻る</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <a href="action.py?mode=log" class="tab-link">新聞速報</a>
+        <a href="action.py?mode=log&t=4" class="tab-link">全体順位</a>
+        <a href="action.py?mode=log&t=5" class="tab-link active">爵位順位</a>
+        <a href="action.py?mode=log&t=3" class="tab-link">入賞履歴</a>
+    </div>
+
+    <h2 class="card-title">爵位順位 (名誉爵位ランキング)</h2>
+
+    <div>
+<div class="table-wrapper">
+<table class="data-table">
+            <thead>
+                <tr>
+                    <th>順位</th>
+                    <th>店長</th>
+                    <th>店舗名</th>
+                    <th>経営者</th>
+                    <th>爵位</th>
+                    <th>店舗コメント</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td>
+                            {% if loop.index == 1 %}
+                                <span>1</span>
+                            {% elif loop.index == 2 %}
+                                <span>2</span>
+                            {% elif loop.index == 3 %}
+                                <span>3</span>
+                            {% else %}
+                                {{ loop.index }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <img src="./image/kao/kao{{ u.icon or 1 }}.png" alt="店長アイコン" style="width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                        </td>
+                        <td>
+                            <strong>{{ u.shopname }}</strong>
+                        </td>
+                        <td>
+                            {{ u.name }}
+                        </td>
+                        <td>
+                            <div>
+                                <img src="./image/dig/{{ u.dignity_img }}.gif" alt="爵位記章">
+                                <span>{{ u.dignity_title }}</span>
+                                <span>({{ u.dignity }}点)</span>
+                            </div>
+                        </td>
+                        <td>
+                            {{ u.comment or "" }}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6">現在、登録されている店舗はありません。</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+</div>
+
+    </div>
+</div>
+{% endblock %}

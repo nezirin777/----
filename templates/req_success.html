@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav style="display: flex; align-items: center; gap: 12px; font-size: 0.9rem;">
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=my_page" class="btn btn--sm btn--secondary" style="padding: 2px 8px; font-size: 0.75rem; line-height: 1.2; height: auto;">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="success-panel" style="max-width: 600px; margin: 40px auto; padding: 32px 24px; background: #ffffff; border: 3px solid #202020; box-shadow: 6px 6px 0px #202020; border-radius: 8px; text-align: center; font-family: 'MS UI Gothic', sans-serif; box-sizing: border-box;">
+    <!-- アイコン -->
+    <div style="font-size: 3rem; margin-bottom: 16px; line-height: 1; filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.15));">📋</div>
+
+    <!-- タイトル -->
+    <h2 style="font-size: 1.5rem; font-weight: bold; color: #202020; margin: 0 0 20px 0; border-bottom: 2px solid #202020; padding-bottom: 8px;">{{ title }}</h2>
+
+    <!-- 看板娘のアドバイザー吹き出し -->
+    <div class="npc-advisor" style="margin-bottom: 24px;">
+        <div class="npc-advisor__avatar-container">
+            <img src="./image/kao/kaohelp.png" alt="看板娘" class="npc-advisor__avatar">
+            <div class="npc-advisor__name">看板娘</div>
+        </div>
+        <div class="npc-advisor__bubble" style="text-align: left;">
+            {{ message|safe }}
+        </div>
+    </div>
+
+    <!-- アクションリンクボタン -->
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="action.py?mode=req" class="btn btn--primary" style="padding: 8px 20px; text-decoration: none; font-weight: bold; color: white;">📋 続けて依頼を見る</a>
+        <a href="action.py?mode=stock" class="btn btn--secondary" style="padding: 8px 20px; text-decoration: none; font-weight: bold; color: #4b5563;">📦 倉庫を確認する</a>
+    </div>
+</div>
+{% endblock %}

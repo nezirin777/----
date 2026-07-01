@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 商人物語
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <div>&#9989;</div>
+        <h2 class="card-title">{{ title }}</h2>
+        <p>{{ message | safe }}</p>
+        
+        <div>
+            <a href="action.py?mode=admin">管理室メニューに戻る</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

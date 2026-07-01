@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <span>ゲスト 様</span>
+        <a href="index.py">トップへ戻る</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-m);">
+    <a href="action.py?mode=slime&amp;action=info" class="tab-link {% if action == 'info' or not action %}active{% endif %}">📰 ドラゴンスポ</a>
+    <a href="action.py?mode=slime&amp;action=rd" class="tab-link {% if action == 'rd' and rcode != 1 %}active{% endif %}">🐲 登竜レース</a>
+    <a href="action.py?mode=slime&amp;action=rd&amp;code=1" class="tab-link {% if action == 'rd' and rcode == 1 %}active{% endif %}">🏆 重賞レース</a>
+    {% if username %}
+        <a href="action.py?mode=slime&amp;action=ranch" class="tab-link {% if action == 'ranch' %}active{% endif %}">🏡 牧場</a>
+        <a href="action.py?mode=slime&amp;action=stable" class="tab-link {% if action == 'stable' %}active{% endif %}">🐴 厩舎</a>
+        <a href="action.py?mode=slime&amp;action=jock" class="tab-link {% if action == 'jock' %}active{% endif %}">🏇 騎手</a>
+    {% endif %}
+</div>
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">ドラゴンスポ（スポーツ紙）</h2>
+        <p>ドラゴンレースの公式アナウンスや引退・優勝などの最新ニュースを確認できます。</p>
+
+        <!-- ドラゴン解説者のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaoslime4.png" alt="解説者" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">解説者</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                ドラゴンレースへようこそじゃ！ドラゴンスポでは最新のレース結果や引退ドラゴンが確認できるぞい。<br>
+                現役ドラゴンの調教やレース登録は、上のメニューから各画面へ遷移して行っておくれ。
+            </div>
+        </div>
+
+        <div>
+            <!-- 登竜ニュース -->
+            <div>
+                <h3 class="card-title">🐉 登竜レースニュース</h3>
+                <div>
+                    {% if dralog_0 %}
+                        {% for log in dralog_0 %}
+                            <div>
+                                {{ log }}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>ニュースはありません。</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 重賞ニュース -->
+            <div>
+                <h3 class="card-title">🏆 重賞レースニュース</h3>
+                <div>
+                    {% if dralog_1 %}
+                        {% for log in dralog_1 %}
+                            <div>
+                                {{ log }}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>ニュースはありません。</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

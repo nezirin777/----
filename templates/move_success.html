@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="success-panel" style="max-width: 600px; margin: 40px auto; padding: 32px 24px; background: #ffffff; border: 3px solid #202020; box-shadow: 6px 6px 0px #202020; border-radius: 8px; text-align: center; font-family: 'MS UI Gothic', sans-serif; box-sizing: border-box;">
+    <!-- アイコン -->
+    <div style="font-size: 3rem; margin-bottom: 16px; line-height: 1; filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.15));">✈️</div>
+
+    <!-- タイトル -->
+    <h2 style="font-size: 1.5rem; font-weight: bold; color: #202020; margin: 0 0 20px 0; border-bottom: 2px solid #202020; padding-bottom: 8px;">移転完了</h2>
+
+    <!-- メッセージ記述部 -->
+    <div style="font-size: 1.05rem; color: #4b5563; line-height: 1.6; margin-bottom: 24px; text-align: left; background-color: #f9fafb; padding: 16px; border: 1px dashed #d1d5db; border-radius: 6px;">
+        {{ message | safe }}
+    </div>
+
+    <!-- アクションリンクボタン -->
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="action.py?mode=my_page" class="btn btn--primary" style="padding: 8px 20px; text-decoration: none; font-weight: bold; color: white;">🏠 店長室へ戻る</a>
+    </div>
+</div>
+{% endblock %}

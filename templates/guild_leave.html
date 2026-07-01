@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}退団手続 - {{ guild.name }}
+{% endblock %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=guild&g={{ my_user.guild }}&mode=detail">戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">ギルド退団手続</h2>
+        <p>警告：本当にギルド「{{ guild.name }}」から退団しますか？</p>
+
+        <div>
+            <strong>退団時の注意点：</strong><br>
+            ・あなたがこれまで授与されていた肩書きはすべて削除されます。<br>
+            ・団長は、他のメンバーに団長職を引き継ぐ（設定画面で軍師を任命・交代する等）まで退団できません。<br>
+            ・退団手続き完了後、ギルドとの取引におけるギルド割引補正は適用されなくなります。
+        </div>
+
+        <form action="action.py" method="POST">
+            <input type="hidden" name="mode" value="guild_action">
+            <input type="hidden" name="action" value="leave">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div>
+                <label for="verify_leave">確認文字列を入力</label>
+                <input class="form-control" type="text" name="verify_leave" id="verify_leave" placeholder="'leave' と入力してください" required>
+            </div>
+
+            <div>
+                <a href="action.py?mode=guild&g={{ my_user.guild }}&mode=detail">退団をやめる</a>
+                <button class="btn btn--primary" type="submit">退団する</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

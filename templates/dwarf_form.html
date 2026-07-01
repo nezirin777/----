@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=dwarf">宅配便一覧へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">荷物の発送手続き</h2>
+        <p>倉庫のアイテムを選択し、他の店舗様へ発送します。</p>
+
+        <!-- ドワーフのアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaodwarf.png" alt="宅配ドワーフ" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">宅配ドワーフ</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                送りたい商品と数量を決め、代金引換にする場合は「設定価格」を入力してくれい。<br>
+                送料（手数料）として価格の <strong>5%</strong>（仕送りの場合は一律 <strong>500円</strong>）を手元資金から支払ってもらうぞ。
+            </div>
+        </div>
+
+        <div>
+            <form action="action.py" method="POST" onsubmit="return validateForm();">
+                <input type="hidden" name="mode" value="dwarf_action">
+                <input type="hidden" name="action" value="send">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                {% if recipients and stock_items %}
+                    <div>
+                        <label for="to_id">宛先店舗（経営者様）</label>
+                        <select class="form-control" id="to_id" name="to_id" required>
+                            <option value="">--- 送信先を選択してください ---</option>
+                            {% for r in recipients %}
+                                <option value="{{ r.id }}">
+                                    {{ r.shopname }} (店長: {{ r.name }} 様)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <div>
+                            <label for="item_id">発送する商品 (倉庫在庫)</label>
+                            <select class="form-control" id="item_id" name="item_id" required onchange="updateMaxCount();">
+                                <option value="">--- 商品を選択してください ---</option>
+                                {% for item in stock_items %}
+                                    <option value="{{ item.item_id }}" data-max="{{ item.count }}">
+                                        {{ item.name }} (所持数: {{ item.count }}{{ item.scale }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="num">数量</label>
+                            <input class="form-control" type="number" id="num" name="num" min="1" required placeholder="個数">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="price">設定価格 (代金引換の金額 / 仕送りは 0 円を指定)</label>
+                        <div>
+                            <input class="form-control" type="number" id="price" name="price" min="0" value="0" required oninput="calculateFee();">
+                            <span>円</span>
+                            <span id="fee_estimate">
+                                送料（手数料）見積: <strong>500 円</strong>
+                            </span>
+                        </div>
+                        <small>
+                            ※送料は発送時にあなたの資金（現在: {{ "{:,}".format(money) }}円）から引き落とされます。
+                        </small>
+                    </div>
+
+                    <div>
+                        <a href="action.py?mode=dwarf">キャンセル</a>
+                        <button class="btn btn--primary" type="submit">🚀 宅配を発送する</button>
+                    </div>
+                {% elif not recipients %}
+                    <div>
+                        自分以外の経営者（店舗）がまだ存在しないため、宅配便を利用できません。
+                    </div>
+                    <div>
+                        <a href="action.py?mode=dwarf">宅配便一覧へ戻る</a>
+                    </div>
+                {% else %}
+                    <div>
+                        倉庫に発送できるアイテムがありません。仕入れを行ってから再度お越しください。
+                    </div>
+                    <div>
+                        <a href="action.py?mode=dwarf">宅配便一覧へ戻る</a>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateMaxCount() {
+    var select = document.getElementById("item_id");
+    var selectedOption = select.options[select.selectedIndex];
+    var max = selectedOption.getAttribute("data-max");
+    var numInput = document.getElementById("num");
+    
+    if (max) {
+        numInput.max = max;
+        numInput.placeholder = "最大: " + max;
+    } else {
+        numInput.removeAttribute("max");
+        numInput.placeholder = "個数";
+    }
+}
+
+function calculateFee() {
+    var priceInput = document.getElementById("price");
+    var price = parseInt(priceInput.value) || 0;
+    
+    // 送料見積: max(500, price * 0.05)
+    var fee = Math.max(500, Math.floor(price * 0.05));
+    document.getElementById("fee_estimate").innerHTML = "送料（手数料）見積: <strong>" + fee.toLocaleString() + " 円</strong>";
+}
+
+function validateForm() {
+    var select = document.getElementById("item_id");
+    var selectedOption = select.options[select.selectedIndex];
+    var max = parseInt(selectedOption.getAttribute("data-max")) || 0;
+    var num = parseInt(document.getElementById("num").value) || 0;
+    
+    if (num > max) {
+        alert("倉庫にある所持数（" + max + "個）を超える数量は発送できません。");
+        return false;
+    }
+    return true;
+}
+</script>
+{% endblock %}

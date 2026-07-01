@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">仕入れ確認</h2>
+        <p>仕入れ先：<strong>{{ seller_shopname }}</strong> (店主: {{ seller_name }})</p>
+
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <tbody>
+                    <tr>
+                        <td>商品画像</td>
+                        <td>
+                            <img src="./image/item-no-{{ item_id }}.png" alt="{{ item_name }}" onerror="this.src='./image/item-no-1.png'">
+                            <strong>{{ item_name }}</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>商品説明</td>
+                        <td>{{ item_info }}</td>
+                    </tr>
+                    {% if guild_type == 1 %}
+                    <tr>
+                        <td>ギルド割引価格</td>
+                        <td>
+                            <strong>{{ "{:,}".format(price) }} 円</strong>
+                            <span>(通常価格: {{ "{:,}".format(base_price) }} 円 / 割引: -{{ "{:,}".format(guild_margin) }} 円)</span>
+                        </td>
+                    </tr>
+                    {% elif guild_type == -1 %}
+                    <tr>
+                        <td>ギルド資金不足</td>
+                        <td>
+                            <strong>{{ "{:,}".format(price) }} 円</strong>
+                            <span>(ギルド補助金不足のため、割引は適用されません)</span>
+                        </td>
+                    </tr>
+                    {% elif guild_type == 2 %}
+                    <tr>
+                        <td>ギルド間割増価格</td>
+                        <td>
+                            <strong>{{ "{:,}".format(price) }} 円</strong>
+                            <span>(通常価格: {{ "{:,}".format(base_price) }} 円 / 割増: +{{ "{:,}".format(guild_margin) }} 円)</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td>仕入れ単価</td>
+                        <td><strong>{{ "{:,}".format(price) }} 円</strong></td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td>販売在庫数</td>
+                        <td>{{ stock }} {{ scale }}</td>
+                    </tr>
+                    <tr>
+                        <td>自店保有数</td>
+                        <td>{{ my_count }} {{ scale }} (倉庫上限: {{ limit_total }} {{ scale }})</td>
+                    </tr>
+                    <tr>
+                        <td>取引可能上限</td>
+                        <td><strong>{{ deal_max }} {{ scale }}</strong> (倉庫空き: {{ warehouse_left }} {{ scale }})</td>
+                    </tr>
+                </tbody>
+            </table>
+</div>
+
+        </div>
+
+        {% if deal_max <= 0 %}
+            <div>
+                {% if warehouse_left <= 0 %}
+                    倉庫が一杯のため、これ以上この商品を仕入れることはできません。
+                {% else %}
+                    手元資金や時間が足りないため仕入れできません。
+                {% endif %}
+            </div>
+            <div>
+                <a href="action.py?mode=my_page">戻る</a>
+            </div>
+        {% else %}
+            <form action="action.py" method="POST">
+                <input type="hidden" name="mode" value="buy_action">
+                <input type="hidden" name="seller_id" value="{{ seller_id }}">
+                <input type="hidden" name="showcase_idx" value="{{ showcase_idx }}">
+                <input type="hidden" name="item_id" value="{{ item_id }}">
+                <input type="hidden" name="price" value="{{ price }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div>
+                    <label for="num1">仕入れ数量を選択</label>
+                    <div>
+                        <select class="form-control" name="num1" id="num1">
+                            {% for opt in qty_options %}
+                                <option value="{{ opt.qty }}">{{ opt.label }} (時間: {{ opt.usetime_str }})</option>
+                            {% endfor %}
+                        </select>
+                        <span>{{ scale }}、または直接入力：</span>
+                        <input class="form-control" type="text" name="num2" placeholder="数量">
+                        <span>{{ scale }}</span>
+                    </div>
+                    <small>※直接入力を空欄にした場合、左側の選択された数量が優先されます。</small>
+                </div>
+
+                <div>
+                    <a href="action.py?mode=my_page">戻る</a>
+                    <button class="btn btn--primary" type="submit">仕入れる</button>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

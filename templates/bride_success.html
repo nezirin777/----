@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">⛪ 手続き完了</h2>
+        
+        <!-- 神父のアドバイザー吹き出し -->
+        <div class="npc-advisor">
+            <div class="npc-advisor__avatar-container">
+                <img src="./image/kao/kaofather.png" alt="神父" class="npc-advisor__avatar">
+                <div class="npc-advisor__name">神父</div>
+            </div>
+            <div class="npc-advisor__bubble">
+                {{ message | safe }}
+            </div>
+        </div>
+
+        <div>
+            {% if redirect_no %}
+                <a href="action.py?mode=bride&no={{ redirect_no }}">倉庫／マイホームへ</a>
+            {% endif %}
+            <a href="action.py?mode=bride">教会に戻る</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

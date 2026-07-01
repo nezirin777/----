@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> - 商人物語</title>
+    
+    <!-- CSS 分離設計 -->
+    <link rel="stylesheet" href="../css_js/re_common.css">
+    <link rel="stylesheet" href="../css_js/re_game.css">
+    <link rel="stylesheet" href="../css_js/re_mobile.css">
+    
+</head>
+<body>
+    <div class="layout-wrapper">
+        <header class="main-header">
+            <h1 class="logo"><a href="index.py">商人物語</a></h1>
+            
+<nav class="layout-cluster layout-cluster--between items-center w-full">
+    <span>経営者: <strong>テスト商人</strong> 様</span>
+    <form action="action.py" method="POST" class="d-flex items-center gap-s">
+        <input type="hidden" name="mode" value="logout">
+        <input type="hidden" name="csrf_token" value="mock_csrf_token_12345">
+        <button type="submit" class="btn btn--sm btn--danger">ログアウト</button>
+    </form>
+</nav>
+
+        </header>
+
+        <main class="main-content">
+            
+
+<div class="card card--warning d-flex items-center gap-m">
+    <div style="font-size: 24px;">💬</div>
+    <div>
+        <strong>ささやきが届いています：</strong><br>
+        <span>こんにちは！取引をお願いできますか？</span>
+    </div>
+</div>
+
+
+<div class="main-layout">
+    <!-- 左：店長情報カード -->
+    <div class="card owner-card">
+        <!-- 元のドット絵による店舗店内テーブルレイアウトの完全再現 -->
+        <div class="layout-stack layout-stack--sm">
+            <div class="layout-cluster layout-cluster--between items-center u-mb-m">
+                <div class="shop-badge">RANK 3 位</div>
+                <div class="dignity-badge">
+                    <img src="../image/dig3.png" alt="一人前商人" class="dig-icon" onerror="this.style.display='none'">
+                    一人前商人
+                </div>
+            </div>
+            
+            <div class="shop-grid-container">
+                <table class="shop-grid-table">
+                    <colgroup>
+                        <col class="shop-grid-col-1">
+                        <col class="shop-grid-col-2">
+                        <col class="shop-grid-col-3">
+                        <col class="shop-grid-col-4">
+                    </colgroup>
+                    <tr class="shop-grid-row-1">
+                        <!-- 1行目 -->
+                        <td class="shop-cell-1a"></td>
+                        <td class="shop-cell-2a"></td>
+                        <td class="main__cell">
+                            <a href="action.py?mode=dwarf">
+                                <acronym title="ドワーフ宅配便">
+                                    <img src="../image/map/c-s11.png" alt="Dwarf" class="main__img">
+                                </acronym>
+                            </a>
+                        </td>
+                        <td rowspan="3" class="main__cell">
+                            <a href="action.py?mode=letter">
+                                <acronym title="郵便箱">
+                                    <img src="../image/map/c-sp.png" alt="Post" class="main__img">
+                                </acronym>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr class="shop-grid-row-2">
+                        <!-- 2行目 -->
+                        <td class="shop-cell-1b">
+                            <!-- 新聞 & ゴールド -->
+                            <div class="layout-cluster layout-cluster--center">
+                                <acronym title="新聞">
+                                    <img src="../image/map/c-sn.png" alt="News" class="main__img">
+                                </acronym>
+                                <acronym title="手元資金">
+                                    <img src="../image/map/c-sg.png" alt="Gold" class="main__img">
+                                </acronym>
+                            </div>
+                            <!-- 店長ドットキャラ (helper) -->
+                            <div class="u-text-center u-mt-s">
+                                <acronym title="本日もお疲れ様です！">
+                                    <img src="../image/map/c-s0.png" alt="Helper" class="main__img" onerror="this.src='./image/map/c-s0.png'">
+                                </acronym>
+                            </div>
+                        </td>
+                        <td class="shop-cell-2b">
+                            <!-- ごみ箱 -->
+                            <a href="action.py?mode=sweep">
+                                <acronym title="お掃除">
+                                    <img src="../image/map/c-st.png" alt="Trash" class="main__img">
+                                </acronym>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr class="shop-grid-row-3">
+                        <!-- 3行目 -->
+                        <td class="shop-cell-1c">
+                            <!-- お客さんドット絵 -->
+                            <div class="layout-cluster layout-cluster--center">
+                                
+                                    <acronym title="何か良いものはあるかな？">
+                                        <img src="../image/map/c-s1.png" alt="Guest" class="main__img" onerror="this.src='./image/map/c-s1.png'">
+                                    </acronym>
+                                
+                                    <acronym title="お邪魔します！">
+                                        <img src="../image/map/c-s2.png" alt="Guest" class="main__img" onerror="this.src='./image/map/c-s1.png'">
+                                    </acronym>
+                                
+                            </div>
+                        </td>
+                        <td class="shop-cell-2c">
+                            <!-- 倉庫 -->
+                            <acronym title="倉庫">
+                                <img src="../image/map/shops.png" alt="Warehouse" class="main__img">
+                            </acronym>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 各種パラメータ -->
+        <div class="parameter-grid">
+            <div class="param-item">
+                <span class="param-label">手元資金</span>
+                <span class="param-value u-color-gold">1,250,000 円</span>
+            </div>
+            
+            <div class="param-item">
+                <span class="param-label">経営時間</span>
+                <span class="param-value">
+                    
+                        残り時間 (12分30秒)
+                    
+                </span>
+            </div>
+
+            <!-- 人気度 (Progress Bar) -->
+            <div class="param-item" style="grid-column: span 2;">
+                <span class="param-label">人気度 (75%)</span>
+                <div class="progress-bar-container">
+                    <div class="progress-bar progress-bar--popularity" style="width: 75%;"></div>
+                </div>
+            </div>
+
+            <!-- ごみ度 (Progress Bar) -->
+            <div class="param-item" style="grid-column: span 2;">
+                <span class="param-label">お店のごみ (清潔)</span>
+                <div class="progress-bar-container">
+                    <div class="progress-bar progress-bar--garbage" style="width: 10%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- コメント更新 -->
+        <form action="action.py" method="POST" class="comment-form layout-cluster items-center gap-s">
+            <input type="hidden" name="mode" value="comment">
+            <input type="hidden" name="csrf_token" value="mock_csrf_token_12345">
+            <div class="form-group">
+                <label for="cmt" class="form-label">店長のコメント</label>
+                <input type="text" id="cmt" name="cmt" value="いらっしゃいませ！本日も元気に営業中！" placeholder="コメントを入力 (全角20文字以内)" class="form-control">
+            </div>
+            <button type="submit" class="btn btn--primary" style="margin-top: 20px;">更新</button>
+        </form>
+    </div>
+
+    <!-- 右：店舗メニューリンク -->
+    <div class="card menu-card">
+        <h3 class="card-title">店舗メニュー</h3>
+        <ul class="menu-list">
+            <li><a href="action.py?mode=market" class="menu-link">🛍️ 仕入れ (市場)</a></li>
+            <li><a href="action.py?mode=showcase" class="menu-link">🏪 陳列棚</a></li>
+            <li><a href="action.py?mode=stock" class="menu-link">📦 倉庫</a></li>
+            <li><a href="action.py?mode=sweep" class="menu-link">🧹 お掃除</a></li>
+            <li><a href="action.py?mode=balance" class="menu-link">📊 収支報告</a></li>
+            <li><a href="action.py?mode=town" class="menu-link">🌳 風景 (街並み)</a></li>
+            <li><a href="action.py?mode=hometown" class="menu-link">🏡 住宅地</a></li>
+            <li><a href="action.py?mode=library" class="menu-link">📚 図書館</a></li>
+            <li><a href="action.py?mode=other" class="menu-link">⚙️ 各種手続</a></li>
+            <li><a href="action.py?mode=bbs" class="menu-link">💬 掲示板</a></li>
+            <li><a href="action.py?mode=wis" class="menu-link">💬 ささやき (wis)</a></li>
+        </ul>
+        <div class="system-status">
+            <p>※仕入れ、陳列棚などの機能は順次移植予定です。</p>
+        </div>
+    </div>
+</div>
+
+
+        </main>
+
+        <footer class="main-footer">
+            <p>&copy; 2026 商人物語 Python3 Refactoring. All rights reserved.</p>
+            <p class="version-info">Ver 3.0 (Python3 CGI)</p>
+        </footer>
+    </div>
+</body>
+</html>

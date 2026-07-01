@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}{{ guild.name }} - 詳細
+{% endblock %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様</span>
+    <a href="action.py?mode=guild&action=list">ギルド一覧へ</a>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+    <!-- ギルド長のアドバイザー吹き出し -->
+    <div class="npc-advisor">
+        <div class="npc-advisor__avatar-container">
+            <img src="./image/kao/kaoguild.png" alt="ギルド長" class="npc-advisor__avatar">
+            <div class="npc-advisor__name">ギルド長</div>
+        </div>
+        <div class="npc-advisor__bubble">
+            ギルド長：こちらは <b>{{ guild.name }}</b> 本部でございます。<br>
+            現在のギルドの情勢は、以下のようになっております。
+        </div>
+    </div>
+
+    <!-- ギルド基本情報カード -->
+    <div>
+        <div>
+            <img src="./image/guild/{{ guild_code }}.gif" alt="{{ guild.shortname }}" onerror="this.src='./image/b.gif'">
+            <div>
+                <h2 class="card-title">{{ guild.name }} ({{ guild.shortname }})</h2>
+                <p>" {{ guild.comment }} "</p>
+            </div>
+        </div>
+
+        <div>
+            <div>
+<div class="table-wrapper">
+<table class="data-table">
+                    <tbody>
+                        <tr>
+                            <td>ギルドコード</td>
+                            <td>{{ guild_code }}</td>
+                        </tr>
+                        <tr>
+                            <td>団長 (マスター)</td>
+                            <td>{{ leader_name }}</td>
+                        </tr>
+                        <tr>
+                            <td>街の軍師</td>
+                            <td>{{ advisor_name }}</td>
+                        </tr>
+                        <tr>
+                            <td>ホームページ</td>
+                            <td>
+                                {% if guild.url and guild.url != "http://" %}
+                                    <a href="{{ guild.url }}" target="_blank">{{ guild.url }}</a>
+                                {% else %}
+                                    なし
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+</div>
+
+            </div>
+            <div>
+<div class="table-wrapper">
+<table class="data-table">
+                    <tbody>
+                        <tr>
+                            <td>ギルド資金</td>
+                            <td>{{ "{:,}".format(guild.money) }} G</td>
+                        </tr>
+                        <tr>
+                            <td>割引増率</td>
+                            <td>{{ (guild.dealrate / 10) }}% <span>(ギルド間取引)</span></td>
+                        </tr>
+                        <tr>
+                            <td>会費率</td>
+                            <td>{{ (guild.feerate / 10) }}% <span>(売上徴収)</span></td>
+                        </tr>
+                        <tr>
+                            <td>呼称</td>
+                            <td>{{ guild.member }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+</div>
+
+            </div>
+        </div>
+
+        <div>
+            <div>活動紹介：</div>
+            <div>{{ guild.appeal }}</div>
+        </div>
+
+        <div>
+            <div>入団条件：</div>
+            <div>{{ guild.needed }}</div>
+        </div>
+
+        <!-- アクションメニュー（所属・権限に応じたUI） -->
+        {% if my_user %}
+            <div>
+                {% if my_user.guild == guild_code %}
+                    <!-- 自ギルドメンバー用メニュー -->
+                    <a href="action.py?mode=guild&action=bbs">作戦室 (掲示板)</a>
+                    <a href="action.py?mode=guild&action=spy">探偵室 (情報ログ)</a>
+                    
+                    {% if guild.leader == my_user.id or guild.military_advisor == my_user.id %}
+                        <!-- 団長または軍師 -->
+                        <a href="action.py?mode=guild&action=admin_form">人事・入団許可</a>
+                        {% if guild.leader == my_user.id %}
+                            <a href="action.py?mode=guild&action=edit_form">執務室 (ギルド設定)</a>
+                        {% endif %}
+                    {% endif %}
+                    <a href="action.py?mode=guild&action=leave_form">退団手続</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- ギルドコマンド処理用 UI (所属ギルド詳細画面のみ表示) -->
+    {% if my_user and my_user.guild == guild_code %}
+        <div>
+            <h3 class="card-title">ギルドコマンド</h3>
+            <p>ギルドメンバーとして実行可能な各種命令です。</p>
+
+            <div>
+                <!-- 寄付 -->
+                <div>
+                    <h4>● ギルド寄付</h4>
+                    {% if my_user.money - 100000 >= 1000 %}
+                        <form action="action.py" method="POST">
+                            <input type="hidden" name="mode" value="guild_action">
+                            <input type="hidden" name="action" value="fund">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            
+                            <div>
+                                <select class="form-control" name="cnt1">
+                                    <option value="0">金額選択</option>
+                                    <option value="1000">1,000 G</option>
+                                    <option value="10000">10,000 G</option>
+                                    <option value="100000">100,000 G</option>
+                                    <option value="1000000">1,000,000 G</option>
+                                    <option value="{{ my_user.money - 100000 }}">{{ "{:,}".format(my_user.money - 100000) }} G (最大額)</option>
+                                </select>
+                                <span>または直接入力:</span>
+                                <input class="form-control" type="text" name="cnt2" placeholder="寄付額">
+                            </div>
+                            <button class="btn btn--primary" type="submit">寄付する</button>
+                        </form>
+                    {% else %}
+                        <span>寄付可能な余剰資金がありません（手元に最低10万G残す必要があります）。</span>
+                    {% endif %}
+                </div>
+
+                <!-- ブレイク（襲撃） -->
+                <div>
+                    <h4>● ギルド襲撃 (ブレイク)</h4>
+                    {% if not my_user.user.get("_so_e") %}
+                        <span>実行するには、団長または軍師より「肩書き」を授与される必要があります。</span>
+                    {% else %}
+                        <form action="action.py" method="POST">
+                            <input type="hidden" name="mode" value="guild_action">
+                            <input type="hidden" name="action" value="break">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            
+                            <div>
+                                <span>標的ギルド:</span>
+                                <select class="form-control" name="tg">
+                                    <option value="">(選択してください)</option>
+                                    <!-- ギルド一覧のうち、自ギルドより資金が多いギルドをリストアップ -->
+                                    <option value="temp_val">(この下で自動レンダリングされます)</option>
+                                </select>
+                            </div>
+                            <div>
+                                ※消費時間: 3時間。相手の防衛力を削り資金を強奪します。<br>
+                                ※相手の資金が0未満になると滅亡させられます。
+                            </div>
+                            <button class="btn btn--primary" type="submit">攻撃を開始する</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 軍師・団長専用軍備増強 -->
+            {% if guild.leader == my_user.id or guild.military_advisor == my_user.id %}
+                <div>
+                    <h4>● 軍備増強 (団長・軍師専用)</h4>
+                    {% if not my_user.user.get("_so_e") %}
+                        <span>実行するには肩書きの設定が必要です。</span>
+                    {% elif guild.atk > 990 %}
+                        <span>攻撃力はすでに上限値(1000)に達しています。</span>
+                    {% else %}
+                        <form action="action.py" method="POST">
+                            <input type="hidden" name="mode" value="guild_action">
+                            <input type="hidden" name="action" value="force">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            
+                            <div>
+                                現在の攻撃力: <strong>{{ guild.atk }}</strong> / 1000<br>
+                                ※消費時間: 3時間。ギルド資金の <strong>4分の1</strong> を消費して軍備を増強します。
+                            </div>
+                            <button class="btn btn--primary" type="submit">攻撃力を強化する</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <!-- 所属メンバーカード -->
+    <div>
+        <h3 class="card-title">所属メンバー (店長一覧)</h3>
+        
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>順位</th>
+                        <th>店名 (経営者名)</th>
+                        <th>点数 (資産)</th>
+                        <th>創業年月</th>
+                        <th>看板・コメント</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in members %}
+                        <tr>
+                            <td>No. {{ page + loop.index }}</td>
+                            <td>
+                                <div>
+                                    <img src="./image/kao/kao{{ m.icon or 1 }}.png" alt="{{ m.name }}" onerror="this.src='./image/kao/kao1.png'" style="width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                                    <div>
+                                        <div>
+                                            {% if m.user.get("_so_e") %}
+                                                <span>{{ m.user.get("_so_e") }}</span>
+                                            {% endif %}
+                                            <a href="action.py?mode=market">{{ m.shopname }}</a>
+                                        </div>
+                                        <div>店主: {{ m.name }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {{ "{:,}".format(m.point or m.rank or 0) }} pt
+                            </td>
+                            <td>
+                                {% if m.foundation %}
+                                    {{ ((now_time - m.foundation) / 86400) | int }} 日
+                                {% else %}
+                                    不明
+                                {% endif %}
+                            </td>
+                            <td>
+                                "{{ m.comment or 'よろしくお願いします。' }}"
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5">所属しているメンバーはいません。</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+
+        <!-- ページネーション -->
+        {% if total_members > p_rows %}
+            <div>
+                {% if page > 0 %}
+                    <a href="action.py?mode=guild&action=detail&g={{ guild_code }}&pg={{ page - p_rows }}">&laquo; 前のページ</a>
+                {% endif %}
+                {% if page + p_rows < total_members %}
+                    <a href="action.py?mode=guild&action=detail&g={{ guild_code }}&pg={{ page + p_rows }}">次のページ &raquo;</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

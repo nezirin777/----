@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}市場調査 - 商人物語
+{% endblock %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様 ({{ my_user.shopname }})</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <a href="index.py">トップへ</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <!-- ヘッダーとナビゲーションタブ -->
+        <div>
+            <h2 class="card-title">市場調査と需給バランス</h2>
+            <div>
+                <a href="action.py?mode=shop-a">商品カタログへ</a>
+                <a href="action.py?mode=shop-b">店舗別一覧へ</a>
+            </div>
+        </div>
+
+        <p>街全体の陳列数や前日の売上実績に基づく、各商品の需給バランスと価格情報です。</p>
+
+        <!-- 需給説明キー -->
+        <div>
+            <strong>需給バランスの見方：</strong>
+            <div>
+                <span><span>不足 (&le;90%)</span> : 陳列在庫が少なく買い手が付きやすい状態です。</span>
+                <span><span>均衡 (90%-110%)</span> : 需給が安定しています。</span>
+                <span><span>飽和 (&ge;110%)</span> : 在庫過多で売れにくくなっている状態です。</span>
+            </div>
+        </div>
+
+        <!-- 集計テーブル -->
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>商品名</th>
+                        <th>今期/前期売上</th>
+                        <th>陳列最安値</th>
+                        <th>陳列最高値</th>
+                        <th>陳列平均</th>
+                        <th>仕入れ値基準</th>
+                        <th>需給バランス</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <a href="action.py?mode=shop-a&itn={{ item.item_id }}">
+                                    {{ item.name }}
+                                </a>
+                            </td>
+                            <td>
+                                {{ item.todaysale }} <small>/ {{ item.yesterdaysale }}</small>
+                            </td>
+                            <td>
+                                {% if item.marketpricelow > 0 %}
+                                    {{ "{:,}".format(item.marketpricelow) }} G
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.marketpricehigh > 0 %}
+                                    {{ "{:,}".format(item.marketpricehigh) }} G
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.marketprice > 0 %}
+                                    {{ "{:,}".format(item.marketprice) }} G
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ "{:,}".format(item.price) }} G
+                            </td>
+                            <td>
+                                <span>
+                                    {{ item.status_type }} ({{ item.uppoint }}%)
+                                </span>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7">
+                                現在、街の陳列棚に並んでいる商品がないため調査データはありません。
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+
+        <!-- ページネーション -->
+        {% if total_items > p_rows %}
+            <div>
+                {% if page > 0 %}
+                    <a href="action.py?mode=shop-c&pg={{ page - p_rows }}">&laquo; 前のページ</a>
+                {% endif %}
+                {% if page + p_rows < total_items %}
+                    <a href="action.py?mode=shop-c&pg={{ page + p_rows }}">次のページ &raquo;</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

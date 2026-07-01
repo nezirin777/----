@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav>
+    <span>経営者: <strong>{{ username }}</strong> 様 ({{ shopname }})</span>
+    <a href="action.py?mode=my_page">店長室へ戻る</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <div>
+            <h2 class="card-title">陳列棚</h2>
+            <div>手元資金: <strong>{{ "{:,}".format(money) }} 円</strong></div>
+        </div>
+        
+        <p>あなたのお店の陳列棚です。ここに商品を並べることで、街の住民や他のプレイヤーが購入できるようになります。商品の追加は倉庫から行ってください。</p>
+
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <thead>
+                    <tr>
+                        <th>棚No.</th>
+                        <th>アイコン</th>
+                        <th>商品名</th>
+                        <th>販売価格</th>
+                        <th>標準価格</th>
+                        <th>在庫数</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sc in showcases %}
+                    <tr>
+                        <td>{{ sc.label }}</td>
+                        <td>
+                            {% if sc.item_id > 0 %}
+                                <img src="{{ sc.icon_url }}" alt="{{ sc.name }}" onerror="this.src='./image/item-no-1.png'">
+                            {% else %}
+                                <span>-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sc.item_id > 0 %}
+                                {{ sc.name }}
+                            {% else %}
+                                <span>（空きスロット）</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sc.item_id > 0 %}
+                                <strong>{{ "{:,}".format(sc.price) }} 円</strong>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sc.item_id > 0 %}
+                                {{ "{:,}".format(sc.std_price) }} 円
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sc.item_id > 0 %}
+                                {{ sc.stock }} {{ sc.scale }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sc.item_id > 0 %}
+                                <a href="action.py?mode=showcase_action&no={{ sc.no }}&item=0" onclick="return confirm('本当に陳列を中止しますか？（時間が消費されます）');">陳列中止</a>
+                            {% else %}
+                                <a href="action.py?mode=stock">倉庫から並べる</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店トップ - 商人物語</title>
+    
+    <!-- CSS 分離設計 -->
+    <link rel="stylesheet" href="../css_js/re_common.css">
+    <link rel="stylesheet" href="../css_js/re_game.css">
+    <link rel="stylesheet" href="../css_js/re_mobile.css">
+    
+</head>
+<body>
+    <div class="layout-wrapper">
+        <header class="main-header">
+            <h1 class="logo"><a href="index.py">商人物語</a></h1>
+            
+        </header>
+
+        <main class="main-content">
+            
+<div class="top-layout">
+    <!-- メインメッセージ & ログイン -->
+    <div class="card login-card">
+        <h2 class="card-title">店舗ログイン</h2>
+        <p class="subtitle">商人物語へようこそ！</p>
+        
+        <form action="action.py" method="POST" class="layout-stack">
+            <input type="hidden" name="mode" value="login">
+            <input type="hidden" name="csrf_token" value="mock_csrf_token_12345">
+            
+            <div class="form-group">
+                <label for="nm" class="form-label">経営者名</label>
+                <input type="text" id="nm" name="nm" required placeholder="経営者名を入力" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="pw" class="form-label">パスワード</label>
+                <input type="password" id="pw" name="pw" required placeholder="パスワードを入力" class="form-control">
+            </div>
+            
+            <button type="submit" class="btn btn--primary">ログインして入店</button>
+        </form>
+
+        <div class="open-info">
+            
+                <p class="status-ok">【新規店舗オープン受付中】 残り <strong>5</strong> 名様</p>
+                <a href="action.py?mode=new_form" class="btn btn--secondary u-mt-m">新規店舗を開く</a>
+            
+        </div>
+    </div>
+
+    <!-- ランキング -->
+    <div class="card ranking-card">
+        <h2 class="card-title">店舗ランキング (TOP 5)</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>順位</th>
+                        <th>店舗名</th>
+                        <th>経営者</th>
+                        <th>資金</th>
+                        <th>ポイント</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    <tr>
+                        <td>1 位</td>
+                        <td class="u-text-bold">よろず屋</td>
+                        <td>アリス</td>
+                        <td class="u-color-gold">1,250,000 円</td>
+                        <td>950 pt</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>2 位</td>
+                        <td class="u-text-bold">武器の店</td>
+                        <td>ボブ</td>
+                        <td class="u-color-gold">980,000 円</td>
+                        <td>720 pt</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>3 位</td>
+                        <td class="u-text-bold">防具屋</td>
+                        <td>チャーリー</td>
+                        <td class="u-color-gold">640,000 円</td>
+                        <td>510 pt</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>4 位</td>
+                        <td class="u-text-bold">魔法堂</td>
+                        <td>デイブ</td>
+                        <td class="u-color-gold">430,000 円</td>
+                        <td>350 pt</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>5 位</td>
+                        <td class="u-text-bold">宿屋</td>
+                        <td>エヴァ</td>
+                        <td class="u-color-gold">320,000 円</td>
+                        <td>240 pt</td>
+                    </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+        </main>
+
+        <footer class="main-footer">
+            <p>&copy; 2026 商人物語 Python3 Refactoring. All rights reserved.</p>
+            <p class="version-info">Ver 3.0 (Python3 CGI)</p>
+        </footer>
+    </div>
+</body>
+</html>

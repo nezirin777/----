@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">🏰 領主邸</h2>
+
+        <!-- 領主プロフィール -->
+        <div>
+            <div>
+                <div>
+                    {% if leader_icon == "bal" %}
+                        <img src="./image/kao/kaobal.png" alt="バルハラ" style="width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                    {% else %}
+                        <img src="./image/kao/kao{{ leader_icon or 1 }}.png" alt="{{ leader_name }}" style="width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));" onerror="this.src='./image/kao/kao1.png'">
+                    {% endif %}
+                </div>
+                <div>
+                    <h3 class="card-title">領主: {{ leader_name }}</h3>
+                    <span>（{{ leader_shopname }}）/ 職業: {{ leader_job }}</span>
+                </div>
+            </div>
+            <p>「{{ leader_comment }}」</p>
+        </div>
+
+        <!-- 内政状況 -->
+        <h3 class="card-title">●内政状況</h3>
+        <div>
+<div class="table-wrapper">
+<table class="data-table">
+                <tr>
+                    <th>人口</th><td>{{ people }}人 {{ updown }}</td>
+                    <th>方針</th><td>{{ purpose }}</td>
+                </tr>
+                <tr>
+                    <th>街資金</th><td>{{ state_money | int }}円</td>
+                    <th>税率</th>
+                    <td>
+                        <span class="color-bar">
+                            {% if taxrate > 0 %}
+                                <img src="./image/r.gif" style="width: {{ taxrate * 2 }}px; height: 12px;" alt="">
+                            {% endif %}
+                            {% if taxrate != 50 %}
+                                <img src="./image/t.gif" style="width: {{ 100 - (taxrate * 2) }}px; height: 12px;" alt="">
+                            {% endif %}
+                            &nbsp;{{ taxrate }}%
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <th>前期税収</th><td>{{ state_in | int }}円</td>
+                    <th>前期歳出</th><td>{{ state_out | int }}円</td>
+                </tr>
+                <tr>
+                    <th>開拓発展度</th>
+                    <td>
+                        {% set dev_per = (develop / 100) | int %}
+                        <span class="color-bar">
+                            {% if dev_per > 0 %}
+                                <img src="./image/b.gif" style="width: {{ dev_per }}px; height: 12px;" alt="">
+                            {% endif %}
+                            {% if dev_per != 100 %}
+                                <img src="./image/t.gif" style="width: {{ 100 - dev_per }}px; height: 12px;" alt="">
+                            {% endif %}
+                            &nbsp;{{ dev_per }}%
+                        </span>
+                    </td>
+                    <th>開拓対策費</th><td>{{ devem | int }}円</td>
+                </tr>
+                <tr>
+                    <th>街治安度</th>
+                    <td>
+                        {% set saf_per = (safety / 100) | int %}
+                        <span class="color-bar">
+                            {% if saf_per > 0 %}
+                                <img src="./image/b.gif" style="width: {{ saf_per }}px; height: 12px;" alt="">
+                            {% endif %}
+                            {% if saf_per != 100 %}
+                                <img src="./image/t.gif" style="width: {{ 100 - saf_per }}px; height: 12px;" alt="">
+                            {% endif %}
+                            &nbsp;{{ saf_per }}%
+                        </span>
+                    </td>
+                    <th>治安対策費</th><td>{{ safem | int }}円</td>
+                </tr>
+                <tr>
+                    <th>免税店</th><td colspan="3"><small>{{ free_shops }}</small></td>
+                </tr>
+                <tr>
+                    <th>倍税店</th><td colspan="3"><small>{{ double_shops }}</small></td>
+                </tr>
+            </table>
+</div>
+
+        </div>
+
+        <!-- 軍事状況 -->
+        <h3 class="card-title">●軍事状況</h3>
+        <div>
+            {% if event_rebel %}
+                <!-- 反乱軍ボス情報 -->
+                <div class="card card--danger" style="margin-bottom: var(--space-m); padding: var(--space-m); border-left: 4px solid var(--color-danger);">
+                    <div style="display: flex; align-items: center; gap: var(--space-m);">
+                        <div>
+                            {% if rebel_leader_icon == "bal" %}
+                                <img src="./image/kao/kaobal.png" alt="バルハラ" style="width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                            {% else %}
+                                <img src="./image/kao/kao{{ rebel_leader_icon or 1 }}.png" alt="{{ rebel_leader_name }}" style="width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));" onerror="this.src='./image/kao/kao1.png'">
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h4 class="card-title" style="margin: 0; color: var(--color-danger);">反乱軍将領: {{ rebel_leader_name }}</h4>
+                            <span style="font-size: 0.9rem; color: var(--text-muted);">（{{ rebel_leader_shopname }}）/ 職業: {{ rebel_leader_job }}</span>
+                        </div>
+                    </div>
+                    <p style="margin-top: var(--space-s); font-style: italic; color: var(--color-danger);">「{{ rebel_leader_comment }}」</p>
+                </div>
+            {% endif %}
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <tr>
+                        <th>護衛軍（総数）</th>
+                        <td>
+                            {% set reg_per = (total_army / 50) | int %}
+                            {% if reg_per > 100 %}{% set reg_per = 100 %}{% endif %}
+                            <span class="color-bar">
+                                {% if reg_per > 0 %}
+                                    <img src="./image/b.gif" style="width: {{ reg_per }}px; height: 12px;" alt="">
+                                {% endif %}
+                                {% if reg_per != 100 %}
+                                    <img src="./image/t.gif" style="width: {{ 100 - reg_per }}px; height: 12px;" alt="">
+                                {% endif %}
+                                &nbsp;<strong>{{ total_army }}人</strong> <small>(正規軍: {{ army_regular }}人, 義勇軍: {{ army_yugi }}人)</small>
+                            </span>
+                        </td>
+                    </tr>
+                    {% if event_rebel %}
+                        <tr>
+                            <th style="color: var(--color-danger);">反乱軍（総数）</th>
+                            <td>
+                                {% set reb_per = (rebel_army / 50) | int %}
+                                {% if reb_per > 100 %}{% set reb_per = 100 %}{% endif %}
+                                <span class="color-bar">
+                                    {% if reb_per > 0 %}
+                                        <img src="./image/r.gif" style="width: {{ reb_per }}px; height: 12px;" alt="">
+                                    {% endif %}
+                                    {% if reb_per != 100 %}
+                                        <img src="./image/t.gif" style="width: {{ 100 - reb_per }}px; height: 12px;" alt="">
+                                    {% endif %}
+                                    &nbsp;<strong style="color: var(--color-danger);">{{ rebel_army }}人</strong>
+                                </span>
+                            </td>
+                        </tr>
+                    {% endif %}
+                    <tr>
+                        <th>兵力維持費</th><td>{{ army_cost_total | int }}円 <small>(正規軍1人あたり: {{ army_cost_unit }}円)</small></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            {% if is_leader %}
+                <a href="action.py?mode=lord_f">政務を執り行う</a>
+                <a href="action.py?mode=manor_f">荘園を管理する</a>
+            {% endif %}
+            <a href="action.py?mode=manor">荘園へ行く</a>
+            <a href="action.py?mode=town">街へ戻る</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

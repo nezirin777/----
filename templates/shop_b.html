@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}店舗一覧 - 商人物語
+{% endblock %}
+
+{% block navigation %}
+<nav>
+    {% if username %}
+        <span>経営者: <strong>{{ username }}</strong> 様 ({{ my_user.shopname }})</span>
+        <a href="action.py?mode=my_page">店長室へ戻る</a>
+    {% else %}
+        <a href="index.py">トップへ</a>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <!-- ヘッダーとナビゲーションタブ -->
+        <div>
+            <h2 class="card-title">店舗別の陳列棚一覧</h2>
+            <div>
+                <a href="action.py?mode=shop-a">商品カタログへ</a>
+                <a href="action.py?mode=shop-c">市場調査へ</a>
+            </div>
+        </div>
+
+        <p>各店舗の陳列状況と販売実績です。店舗の順位（名声ポイント）順に表示されます。</p>
+
+        <!-- 検索検索フォーム -->
+        <div>
+            <div>
+                <!-- 商品で検索（shop-aへリダイレクト） -->
+                <form action="action.py" method="GET">
+                    <input type="hidden" name="mode" value="shop-a">
+                    <label for="itn-select">商品で絞る:</label>
+                    <select class="form-control" name="itn" id="itn-select">
+                        <option value="0">すべて</option>
+                        {% for it in filter_items %}
+                            <option value="{{ it.no }}">{{ it.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn--primary" type="submit">カタログ検索</button>
+                </form>
+
+                <!-- 店舗で絞り込み -->
+                <form action="action.py" method="GET">
+                    <input type="hidden" name="mode" value="shop-b">
+                    <label for="ds-select">店舗で絞る:</label>
+                    <select class="form-control" name="ds" id="ds-select">
+                        <option value="0">全店舗</option>
+                        {% for sh in all_shops %}
+                            <option value="{{ sh.id }}" {% if sh.id == ds %}selected{% endif %}>{{ sh.shopname }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn--primary" type="submit">店舗検索</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 店舗と陳列棚のリスト -->
+        {% for shop in shops %}
+            <div>
+                <!-- 店舗情報ヘッダー -->
+                <div>
+                    <div>
+                        <span>RANK {{ shop.rank }}</span>
+                        <img src="./image/kao/kao{{ shop.icon or 1 }}.png" alt="店長アイコン" style="width: 48px; height: 48px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.4));">
+                        <div>
+                            <div>
+                                {% if shop.guild %}
+                                    <img src="./image/guild/{{ shop.guild }}.gif" alt="ギルド記章" onerror="this.style.display='none'">
+                                {% endif %}
+                                <strong>{{ shop.shopname }}</strong>
+                                <span>(店主: {{ shop.name }})</span>
+                            </div>
+                            <div>&ldquo;{{ shop.comment or "よろしくおねがいします！" }}&rdquo;</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 陳列棚テーブル -->
+<div class="table-wrapper">
+<table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>棚</th>
+                            <th>出品商品</th>
+                            <th>販売価格</th>
+                            <th>残り在庫</th>
+                            <th>今期販売数</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in shop.showcase %}
+                            <tr>
+                                <td>#{{ item.showcase_idx + 1 }}</td>
+                                <td>
+                                    <img src="./image/item-no-{{ item.item_id }}.png" alt="{{ item.name }}" onerror="this.src='./image/item-no-1.png'">
+                                    {% if item.stock > 0 and username and shop.name != username %}
+                                        <a href="action.py?mode=buy&buy={{ shop.id }}!{{ item.showcase_idx }}!{{ item.item_id }}">
+                                            {{ item.name }}
+                                        </a>
+                                    {% else %}
+                                        <span>{{ item.name }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ "{:,}".format(item.price) }} G
+                                </td>
+                                <td>
+                                    {% if item.stock > 0 %}
+                                        <span>{{ item.stock }} {{ item.scale }}</span>
+                                    {% else %}
+                                        <span>売り切れ</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ item.itemtoday }} {{ item.scale }}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5">
+                                    現在、陳列棚に並んでいる商品はありません。
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+
+            </div>
+        {% else %}
+            <div>
+                現在、該当する店舗はありません。
+            </div>
+        {% endfor %}
+
+        <!-- ページネーション -->
+        {% if ds == 0 and total_shops > p_rows %}
+            <div>
+                {% if page > 0 %}
+                    <a href="action.py?mode=shop-b&pg={{ page - p_rows }}">&laquo; 前のページ</a>
+                {% endif %}
+                {% if page + p_rows < total_shops %}
+                    <a href="action.py?mode=shop-b&pg={{ page + p_rows }}">次のページ &raquo;</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

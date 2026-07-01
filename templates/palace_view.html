@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+<div>
+    <div>
+        <h2 class="card-title">🏰 宮殿</h2>
+
+        <div>
+            {% if not can_meet %}
+                <!-- 門前払い画面 (大臣アドバイザー) -->
+                <div class="npc-advisor">
+                    <div class="npc-advisor__avatar-container">
+                        <img src="./image/kao/kaominister.png" alt="大臣" class="npc-advisor__avatar">
+                        <div class="npc-advisor__name">大臣</div>
+                    </div>
+                    <div class="npc-advisor__bubble">
+                        おや宮殿に御用ですか？ <strong>{{ shopname }}</strong> の <strong>{{ name }}</strong> さん。<br>
+                        しかし国王陛下は現在、{{ name }} さんとは面会できないとの仰せでございます。<br>
+                        もう少し経営の手腕を高めてから来てみてはどうでしょう。（必要名声ポイント: {{ deny_point }} / 現在: {{ point }}）
+                    </div>
+                </div>
+            {% else %}
+                <!-- 国王謁見・使命表示画面 (国王アドバイザー) -->
+                <div class="npc-advisor">
+                    <div class="npc-advisor__avatar-container">
+                        <img src="./image/kao/kaoking.png" alt="国王陛下" class="npc-advisor__avatar">
+                        <div class="npc-advisor__name">国王陛下</div>
+                    </div>
+                    <div class="npc-advisor__bubble">
+                        よくぞ参った、<strong>{{ shopname }}</strong> の <strong>{{ name }}（{{ dignity_title }}）</strong> よ。<br>
+                        活躍はかねがね聞き及んでおるぞ。そこでじゃ、そなたを見込んで使命を与える。<br>
+                        <br>
+                        <strong>「{{ mission_msg }}」</strong><br>
+                        <br>
+                        されば、<strong>「{{ need_item_name }}」を {{ need_count }}{{ need_item_scale }}</strong> 求めて参れ。<br>
+                        この使命を見事果たせたならば、そなたに<b>爵位経験値</b>を与える。やってくれるな？
+                    </div>
+                </div>
+
+                <!-- アクションフォーム -->
+                <div>
+                    <h3 class="card-title">● 使命の達成</h3>
+                    <p>手元の所持数: <strong>{{ user_has_count }} {{ need_item_scale }}</strong> / 必要数: <strong>{{ need_count }} {{ need_item_scale }}</strong></p>
+                    
+                    <form action="action.py" method="POST">
+                        <input type="hidden" name="mode" value="palace-s">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        
+                        <div>
+                            {% if user_has_count >= need_count %}
+                                <button class="btn btn--primary" type="submit">王様に商品を渡す</button>
+                            {% else %}
+                                <button class="btn btn--secondary" type="button" disabled>商品が不足しています</button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        <div>
+            <a href="action.py?mode=town">街に戻る</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

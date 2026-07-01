@@ -1,0 +1,142 @@
+{
+  "lasttime": 1782410651.8598008,
+  "people": 500000,
+  "nextid": 101,
+  "blockip": "127.0.0.1",
+  "taxrate": 0.0,
+  "state": {
+    "leader": 0,
+    "money": 0,
+    "in": 0,
+    "out": 0,
+    "develop": 5001,
+    "devem": 0,
+    "safety": 5001,
+    "safem": 0,
+    "army": 0,
+    "robina": 2000,
+    "robinb": 0
+  },
+  "wholestore": [
+    ""
+  ],
+  "event": {},
+  "town": {},
+  "users": [
+    {
+      "id": 1,
+      "lastlogin": 1719363000,
+      "name": "testuser",
+      "shopname": "テスト店舗",
+      "pass": "passhash",
+      "money": 100000,
+      "time": 1719363000,
+      "rank": 5010,
+      "showcasecount": 1,
+      "comment": "テストコメント",
+      "saleyesterday": 0,
+      "saletoday": 0,
+      "costyesterday": 0,
+      "rankingcount": 0,
+      "remoteaddr": "127.0.0.1",
+      "dignity": 0,
+      "rankingyesterday": "",
+      "paytoday": 0,
+      "payyesterday": 0,
+      "profitstock": 0,
+      "taxmode": 0,
+      "costtoday": 0,
+      "drmoney": 0,
+      "taxyesterday": 0,
+      "trush": 0,
+      "taxtoday": 0,
+      "guild": 0,
+      "blocklogin": 0,
+      "nocheckip": 0,
+      "foundation": 1719363000,
+      "job": "0",
+      "icon": "guide",
+      "showcase": [
+        0
+      ],
+      "price": [
+        0
+      ],
+      "item": [
+        0
+      ],
+      "itemyesterday": {},
+      "itemtoday": {},
+      "exp": {
+        "10": 10
+      },
+      "user": {}
+    },
+    {
+      "id": 100,
+      "lastlogin": 1782410414,
+      "name": "ねじりん",
+      "shopname": "ぽっぽ屋",
+      "pass": "sha256:6c7c3567028c18e8c7ef643188e8429c:3a4cc2b5f87d1166938864a2d7cda5c59d399f519bbf3132950a2981b5d3fe18",
+      "money": 100000,
+      "time": 1782367214,
+      "rank": 5010,
+      "showcasecount": 1,
+      "comment": "新装開店しました！",
+      "saleyesterday": 0,
+      "saletoday": 0,
+      "costyesterday": 0,
+      "rankingcount": 0,
+      "remoteaddr": "127.0.0.1",
+      "dignity": 0,
+      "rankingyesterday": "",
+      "paytoday": 0,
+      "payyesterday": 0,
+      "profitstock": 0,
+      "taxmode": 0,
+      "costtoday": 0,
+      "drmoney": 0,
+      "taxyesterday": 0,
+      "trush": 0,
+      "taxtoday": 0,
+      "guild": 0,
+      "blocklogin": 0,
+      "nocheckip": 0,
+      "foundation": 1782410414,
+      "job": 0,
+      "icon": 1,
+      "showcase": [
+        0
+      ],
+      "price": [
+        0
+      ],
+      "item": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "itemyesterday": {},
+      "itemtoday": {},
+      "exp": {},
+      "user": {}
+    }
+  ]
+}
